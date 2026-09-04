@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Marketwatch.App.ViewModels"
+             xmlns:conv="using:Marketwatch.App.Converters"
+             xmlns:q="using:Marketwatch.Services.Queries"
+             xmlns:core="using:Marketwatch.Core.Adapters"
+             x:Class="Marketwatch.App.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+
+  <ScrollViewer>
+    <StackPanel>
+      <Grid ColumnDefinitions="Auto,*">
+        <TextBlock Grid.Column="0" Text="Dashboard" Classes="h1" />
+        <Button Grid.Column="1" Content="Aktualisieren" HorizontalAlignment="Right"
+                Command="{Binding RefreshCommand}" />
+      </Grid>
+
+      <!-- Warnung zuerst: ein blockierter Adapter sieht sonst aus wie ein leerer Markt -->
+      <Border Classes="card" Background="#33E57373"
+              IsVisible="{Binding HealthWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <StackPanel>
+          <TextBlock Text="Adapter melden Probleme" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding HealthWarning}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Solange ein Adapter blockiert ist, fehlen seine Angebote in jeder Statistik. Die Zahlen unten sind dann unvollständig." />
+        </StackPanel>
+      </Border>
+
+      <WrapPanel>
+        <Border Classes="card" Width="200">
+          <StackPanel>
+            <TextBlock Text="Offene Chancen" Classes="muted" />
+            <TextBlock Text="{Binding Summary.OpenOpportunities}" FontSize="28" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding OpenValueText}" Classes="muted" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Width="200">
+          <StackPanel>
+            <TextBlock Text="Aktive Watches" Classes="muted" />
+            <TextBlock Text="{Binding Summary.ActiveWatches}" FontSize="28" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Width="200">
+          <StackPanel>
+            <TextBlock Text="Beobachtete Angebote" Classes="muted" />
+            <TextBlock Text="{Binding Summary.TrackedListings}" FontSize="28" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Width="200">
+          <StackPanel>
+            <TextBlock Text="Heute neu gefunden" Classes="muted" />
+            <TextBlock Text="{Binding Summary.FindsToday}" FontSize="28" FontWeight="SemiBold" />
+          </StackPanel>
+        </Border>
+      </WrapPanel>
+
+      <TextBlock Text="Beste offene Chancen" Classes="h2" />
+      <DataGrid ItemsSource="{Binding TopOpportunities}" Height="220" AutoGenerateColumns="False">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Gruppe" Binding="{Binding GroupLabel}" Width="220" />
+          <DataGridTextColumn Header="Angebot" Binding="{Binding Title}" Width="*" />
+          <DataGridTextColumn Header="Einkauf" Width="90"
+                              Binding="{Binding PurchaseCents, Converter={x:Static conv:AppConverters.Cents}}" />
+          <DataGridTextColumn Header="Gewinn" Width="90"
+                              Binding="{Binding ProfitCents, Converter={x:Static conv:AppConverters.Cents}}" />
+          <DataGridTextColumn Header="Marge" Width="70"
+                              Binding="{Binding MarginPercent, Converter={x:Static conv:AppConverters.Percent}}" />
+          <DataGridTextColumn Header="n" Binding="{Binding ReferenceSampleSize}" Width="50" />
+          <DataGridTextColumn Header="Score" Binding="{Binding Score, StringFormat='{}{0:N0}'}" Width="60" />
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <TextBlock Text="Adapter" Classes="h2" />
+      <ItemsControl ItemsSource="{Binding AdapterHealth}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="core:AdapterHealthSnapshot">
+            <Grid ColumnDefinitions="140,120,*" Margin="0,2">
+              <TextBlock Grid.Column="0" Text="{Binding Marketplace}" />
+              <TextBlock Grid.Column="1" Text="{Binding State}" />
+              <TextBlock Grid.Column="2" Text="{Binding LastError}" Classes="muted" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="Letzte Crawls" Classes="h2" />
+      <DataGrid ItemsSource="{Binding RecentRuns}" Height="200" AutoGenerateColumns="False">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Start" Width="110"
+                              Binding="{Binding StartedAt, Converter={x:Static conv:AppConverters.LocalTime}}" />
+          <DataGridTextColumn Header="Markt" Binding="{Binding Marketplace}" Width="120" />
+          <DataGridTextColumn Header="Suche" Binding="{Binding WatchTerm}" Width="160" />
+          <DataGridTextColumn Header="Status" Binding="{Binding State}" Width="100" />
+          <DataGridTextColumn Header="Treffer" Binding="{Binding ResultCount}" Width="70" />
+          <DataGridTextColumn Header="Neu" Binding="{Binding NewCount}" Width="60" />
+          <DataGridTextColumn Header="Verschwunden" Binding="{Binding DisappearedCount}" Width="110" />
+          <DataGridCheckBoxColumn Header="Vollständig" Binding="{Binding WasComplete}" Width="90" />
+          <DataGridTextColumn Header="Fehler" Binding="{Binding ErrorMessage}" Width="*" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

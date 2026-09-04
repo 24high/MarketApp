@@ -163,3 +163,28 @@ jede Statistik.
 Datei mit Schlüsseldatei (Rechte 0600). Der Fallback schützt gegen Backups, Logs und beiläufiges
 Mitlesen — nicht gegen jemanden, der ohnehin als dieser Benutzer Dateien lesen kann. Das steht so auch
 im Code.
+
+## Meilenstein 8
+
+**Zeitstempel werden als UTC-`DateTime` gespeichert, nicht als `DateTimeOffset`.** Der SQLite-Provider
+kann Vergleichsoperatoren auf `DateTimeOffset`-Spalten **nicht** übersetzen. Die Abfrage „welche
+Auktionen enden in den nächsten zehn Minuten" ist damit im Betrieb hart gescheitert — gefunden nicht
+durch einen Test, sondern durch das Starten der Anwendung. Ein Value Converter bildet `DateTimeOffset`
+jetzt auf UTC-`DateTime` ab und beim Lesen zurück; die Domäne rechnet unverändert mit Offsets, die
+Abfrage wird übersetzt und bleibt indexfähig. Ein Regressionstest hält beides fest.
+
+**Migrationen laufen vor den Hintergrunddiensten.** Der Scheduler startete früher gleichzeitig mit dem
+Host und fragte die Datenbank ab, bevor die Migration durch war — auf einer frischen Installation
+begrüßte die App den Nutzer mit „no such table: watches". Die Reihenfolge ist jetzt festgelegt.
+
+**Gleichnamige Gruppen bekommen das Preisniveau ins Label.** Auf echten Kleinanzeigen-Daten entstanden
+zwei Gruppen „Nintendo Switch": Spiele um 22 € und Konsolen um 242 €. Die Trennung war richtig, die
+Beschriftung nicht unterscheidbar. Kollidierende Labels tragen jetzt „· um N €".
+
+**Lesemodelle statt Entitäten in der Oberfläche.** `IMarketwatchQueries` liefert Records; die ViewModels
+kennen weder EF- noch Avalonia-Typen und werden direkt getestet (`Marketwatch.App.Tests`). Listen werden
+serverseitig paginiert, nicht im Speicher gefiltert.
+
+**Schließen beendet die Anwendung nicht.** Das Hauptfenster wird in den Infobereich minimiert, die
+Crawl-Dienste laufen im Host weiter; beendet wird über das Tray-Menü. Fensterposition, Größe und die
+zuletzt geöffnete Seite werden in `ui-state.json` gesichert.

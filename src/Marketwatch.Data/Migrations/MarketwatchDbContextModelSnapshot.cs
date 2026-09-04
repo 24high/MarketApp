@@ -23,7 +23,7 @@ namespace Marketwatch.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset?>("CompletedAt")
+                    b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("DisappearedListingCount")
@@ -47,7 +47,7 @@ namespace Marketwatch.Data.Migrations
                     b.Property<int>("ResultCount")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset>("StartedAt")
+                    b.Property<DateTime>("StartedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("State")
@@ -139,7 +139,7 @@ namespace Marketwatch.Data.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
+                    b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("VatBasisPoints")
@@ -176,7 +176,7 @@ namespace Marketwatch.Data.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTimeOffset?>("DisappearedAt")
+                    b.Property<DateTime?>("DisappearedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ExternalId")
@@ -184,13 +184,13 @@ namespace Marketwatch.Data.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTimeOffset>("FirstSeenAt")
+                    b.Property<DateTime>("FirstSeenAt")
                         .HasColumnType("TEXT");
 
                     b.Property<double>("GroupConfidence")
                         .HasColumnType("REAL");
 
-                    b.Property<DateTimeOffset>("LastSeenAt")
+                    b.Property<DateTime>("LastSeenAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ListingType")
@@ -239,7 +239,7 @@ namespace Marketwatch.Data.Migrations
                     b.Property<long?>("RelistedFromListingId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset?>("ScheduledEndAt")
+                    b.Property<DateTime?>("ScheduledEndAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("SellerId")
@@ -299,7 +299,7 @@ namespace Marketwatch.Data.Migrations
                     b.Property<long>("ListingId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset>("ObservedAt")
+                    b.Property<DateTime>("ObservedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<long?>("PriceCents")
@@ -334,7 +334,7 @@ namespace Marketwatch.Data.Migrations
                     b.Property<long>("ListingId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset>("ObservedAt")
+                    b.Property<DateTime>("ObservedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<long>("PriceCents")
@@ -373,7 +373,7 @@ namespace Marketwatch.Data.Migrations
                         .HasMaxLength(16384)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Currency")
@@ -381,7 +381,7 @@ namespace Marketwatch.Data.Migrations
                         .HasMaxLength(8)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTimeOffset?>("DismissedAt")
+                    b.Property<DateTime?>("DismissedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<double?>("ExpectedDaysToSell")
@@ -411,7 +411,7 @@ namespace Marketwatch.Data.Migrations
                     b.Property<long>("PurchaseCostCents")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset?>("PurchasedAt")
+                    b.Property<DateTime?>("PurchasedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ReferenceCondition")
@@ -433,7 +433,7 @@ namespace Marketwatch.Data.Migrations
                     b.Property<int>("ReferenceSampleSize")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset?>("ResoldAt")
+                    b.Property<DateTime?>("ResoldAt")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("RoiBasisPoints")
@@ -447,7 +447,7 @@ namespace Marketwatch.Data.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
+                    b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<long?>("WatchGroupId")
@@ -477,7 +477,7 @@ namespace Marketwatch.Data.Migrations
                     b.Property<int>("CensoredCount")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset>("ComputedAt")
+                    b.Property<DateTime>("ComputedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Condition")
@@ -623,7 +623,7 @@ namespace Marketwatch.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Ean")
@@ -647,7 +647,7 @@ namespace Marketwatch.Data.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
+                    b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<long?>("WatchGroupId")
@@ -707,7 +707,7 @@ namespace Marketwatch.Data.Migrations
                     b.Property<long>("PriceCents")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
+                    b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -746,7 +746,7 @@ namespace Marketwatch.Data.Migrations
                     b.Property<int>("CrawlIntervalMinutes")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Currency")
@@ -761,10 +761,10 @@ namespace Marketwatch.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset?>("LastCrawlCompletedAt")
+                    b.Property<DateTime?>("LastCrawlCompletedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTimeOffset?>("LastCrawlStartedAt")
+                    b.Property<DateTime?>("LastCrawlStartedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<long?>("MaxPriceCents")
@@ -809,7 +809,7 @@ namespace Marketwatch.Data.Migrations
                     b.Property<bool>("ConfirmedByUser")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset>("CreatedAt")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsHidden")
@@ -844,7 +844,7 @@ namespace Marketwatch.Data.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
+                    b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<long>("WatchId")

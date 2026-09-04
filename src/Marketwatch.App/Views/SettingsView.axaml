@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Marketwatch.App.ViewModels"
+             xmlns:conv="using:Marketwatch.App.Converters"
+             xmlns:entities="using:Marketwatch.Data.Entities"
+             x:Class="Marketwatch.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+  <ScrollViewer>
+    <StackPanel>
+      <TextBlock Text="Einstellungen" Classes="h1" />
+
+      <Border Classes="card">
+        <StackPanel>
+          <TextBlock Text="Betrieb" FontWeight="SemiBold" />
+          <CheckBox Content="Schließen minimiert in den Infobereich" IsChecked="{Binding MinimizeToTray}" />
+          <TextBlock Text="{Binding LegalModeDescription}" Classes="muted" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding DatabasePath, StringFormat='Datenbank: {0}'}" Classes="muted" />
+          <TextBlock Text="{Binding LogDirectory, StringFormat='Logs: {0}'}" Classes="muted" />
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="Gebührenprofile" Classes="h2" />
+      <TextBlock Classes="muted" TextWrapping="Wrap"
+                 Text="Die vorbelegten Sätze sind Schätzwerte, keine geprüften Tarife. Vor dem ersten echten Einkauf gegen die aktuellen Preislisten prüfen — eine Marge auf geratener Provision ist wertlos." />
+
+      <DataGrid ItemsSource="{Binding FeeProfiles}" SelectedItem="{Binding SelectedProfile}"
+                Height="200" AutoGenerateColumns="False" IsReadOnly="False">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Markt" Binding="{Binding Marketplace}" Width="130" IsReadOnly="True" />
+          <DataGridTextColumn Header="Profil" Binding="{Binding Name}" Width="*" IsReadOnly="True" />
+          <DataGridTextColumn Header="Provision (bp)" Binding="{Binding CommissionBasisPoints}" Width="110" />
+          <DataGridTextColumn Header="Fix (ct)" Binding="{Binding FixedFeeCents}" Width="80" />
+          <DataGridTextColumn Header="Zahlung (bp)" Binding="{Binding PaymentBasisPoints}" Width="110" />
+          <DataGridTextColumn Header="Verpackung (ct)" Binding="{Binding PackagingCents}" Width="120" />
+          <DataGridTextColumn Header="Retouren (bp)" Binding="{Binding ReturnRateBasisPoints}" Width="110" />
+          <DataGridTextColumn Header="USt (bp)" Binding="{Binding VatBasisPoints}" Width="90" />
+          <DataGridTextColumn Header="Steuermodus" Binding="{Binding TaxationMode}" Width="130" />
+          <DataGridCheckBoxColumn Header="geändert" Binding="{Binding IsUserModified}" Width="80" IsReadOnly="True" />
+        </DataGrid.Columns>
+      </DataGrid>
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6">
+        <Button Content="Profil speichern" Command="{Binding SaveProfileCommand}" />
+        <TextBlock Text="{Binding StatusMessage}" Classes="muted" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <TextBlock Text="Versandtarife" Classes="h2" />
+      <DataGrid ItemsSource="{Binding ShippingTariffs}" Height="180" AutoGenerateColumns="False">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Dienstleister" Binding="{Binding Carrier}" Width="130" />
+          <DataGridTextColumn Header="Produkt" Binding="{Binding Name}" Width="*" />
+          <DataGridTextColumn Header="max. Gewicht (g)" Binding="{Binding MaxWeightGrams}" Width="140" />
+          <DataGridTextColumn Header="Preis" Width="90"
+                              Binding="{Binding PriceCents, Converter={x:Static conv:AppConverters.Cents}}" />
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <TextBlock Text="Adapter" Classes="h2" />
+      <DataGrid ItemsSource="{Binding Adapters}" Height="160" AutoGenerateColumns="False">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Markt" Binding="{Binding Marketplace}" Width="140" />
+          <DataGridTextColumn Header="Zustand" Binding="{Binding State}" Width="120" />
+          <DataGridTextColumn Header="Letzte Treffer" Binding="{Binding LastResultCount}" Width="110" />
+          <DataGridTextColumn Header="Fehler" Binding="{Binding LastError}" Width="*" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

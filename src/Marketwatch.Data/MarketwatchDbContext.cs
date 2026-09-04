@@ -1,6 +1,7 @@
 using Marketwatch.Data.Conversion;
 using Marketwatch.Data.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Marketwatch.Data;
 
@@ -36,6 +37,8 @@ public class MarketwatchDbContext(DbContextOptions<MarketwatchDbContext> options
     {
         ArgumentNullException.ThrowIfNull(configurationBuilder);
 
+        // Timestamps are stored as UTC DateTime: the SQLite provider cannot translate comparisons on
+        // DateTimeOffset columns, and every schedule query in this application compares timestamps.
         configurationBuilder.Properties<DateTimeOffset>()
             .HaveConversion<UtcDateTimeOffsetConverter>();
 
@@ -50,5 +53,43 @@ public class MarketwatchDbContext(DbContextOptions<MarketwatchDbContext> options
         ArgumentNullException.ThrowIfNull(modelBuilder);
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(MarketwatchDbContext).Assembly);
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        NormalizeTimestamps();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        NormalizeTimestamps();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <summary>
+    /// Forces every timestamp to UTC on the way in. Auction end times decide whether a listing counts as
+    /// sold, so a value that silently carries a local offset is a correctness problem, not a formatting
+    /// detail.
+    /// </summary>
+    private void NormalizeTimestamps()
+    {
+        foreach (EntityEntry entry in ChangeTracker.Entries())
+        {
+            if (entry.State is not (EntityState.Added or EntityState.Modified))
+            {
+                continue;
+            }
+
+            foreach (PropertyEntry property in entry.Properties)
+            {
+                if (property.CurrentValue is DateTimeOffset value && value.Offset != TimeSpan.Zero)
+                {
+                    property.CurrentValue = value.ToUniversalTime();
+                }
+            }
+        }
     }
 }

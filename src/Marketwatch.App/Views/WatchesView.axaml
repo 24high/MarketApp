@@ -1,0 +1,155 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Marketwatch.App.ViewModels"
+             xmlns:conv="using:Marketwatch.App.Converters"
+             xmlns:q="using:Marketwatch.Services.Queries"
+             x:Class="Marketwatch.App.Views.WatchesView"
+             x:DataType="vm:WatchesViewModel">
+
+  <Grid ColumnDefinitions="320,*">
+
+    <!-- Liste der Suchen -->
+    <DockPanel Grid.Column="0" Margin="0,0,12,0">
+      <TextBlock DockPanel.Dock="Top" Text="Watches" Classes="h1" />
+
+      <Border DockPanel.Dock="Bottom" Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Neue Watch" FontWeight="SemiBold" />
+          <TextBox Watermark="Suchbegriff" Text="{Binding NewSearchTerm}" />
+          <TextBox Watermark="Ausschlussbegriffe, mit Komma getrennt" Text="{Binding NewExcludedTerms}" />
+          <NumericUpDown Value="{Binding NewIntervalMinutes}" Minimum="5" Maximum="1440" Increment="5" />
+          <Button Content="Anlegen" Command="{Binding AddWatchCommand}" HorizontalAlignment="Stretch" />
+          <TextBlock Text="{Binding StatusMessage}" Classes="muted" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,6">
+        <Button Content="Jetzt crawlen" Command="{Binding CrawlNowCommand}" />
+        <Button Content="Aktiv/Pause" Command="{Binding ToggleActiveCommand}" />
+        <Button Content="Löschen" Command="{Binding DeleteWatchCommand}" />
+      </StackPanel>
+
+      <ListBox ItemsSource="{Binding Watches}" SelectedItem="{Binding SelectedWatch}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="q:WatchRow">
+            <StackPanel Margin="0,2">
+              <TextBlock Text="{Binding SearchTerm}" FontWeight="SemiBold" />
+              <TextBlock Classes="muted">
+                <TextBlock.Text>
+                  <MultiBinding StringFormat="{}{0} Gruppen · {1} Angebote · {2} Chancen">
+                    <Binding Path="GroupCount" />
+                    <Binding Path="ListingCount" />
+                    <Binding Path="OpportunityCount" />
+                  </MultiBinding>
+                </TextBlock.Text>
+              </TextBlock>
+              <TextBlock Classes="muted"
+                         Text="{Binding LastCrawlCompletedAt, Converter={x:Static conv:AppConverters.LocalTime}, StringFormat='zuletzt {0}'}" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <!-- Gruppen der ausgewählten Watch -->
+    <ContentControl Grid.Column="1" Content="{Binding Detail}">
+      <ContentControl.ContentTemplate>
+        <DataTemplate x:DataType="vm:WatchDetailViewModel">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Text="{Binding Watch.SearchTerm, StringFormat='Gruppen von „{0}“'}" Classes="h1" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                  <CheckBox Content="Rauschen zeigen" IsChecked="{Binding ShowNoiseGroups}" />
+                  <Button Content="Anheften" Command="{Binding TogglePinCommand}" />
+                  <Button Content="Rauschen umschalten" Command="{Binding ToggleNoiseCommand}" />
+                  <Button Content="Als Watch übernehmen" Command="{Binding PromoteGroupCommand}" />
+                </StackPanel>
+              </Grid>
+              <TextBlock Text="{Binding StatusMessage}" Classes="muted" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <Grid RowDefinitions="*,Auto,*">
+              <!-- Gruppenliste: die statistische Einheit dieser Anwendung -->
+              <DataGrid Grid.Row="0"
+                        ItemsSource="{Binding Groups}"
+                        SelectedItem="{Binding SelectedGroup}"
+                        AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Gruppe" Binding="{Binding Label}" Width="*" />
+                  <DataGridTextColumn Header="n" Binding="{Binding ListingCount}" Width="50" />
+                  <DataGridTextColumn Header="verkauft" Binding="{Binding SoldCount}" Width="70" />
+                  <DataGridTextColumn Header="Sold-Median" Width="110"
+                                      Binding="{Binding SoldMedianCents, Converter={x:Static conv:AppConverters.Cents}}" />
+                  <DataGridTextColumn Header="Angebotsmedian" Width="120"
+                                      Binding="{Binding ActiveMedianCents, Converter={x:Static conv:AppConverters.Cents}}" />
+                  <DataGridTextColumn Header="Q1-Median" Width="100"
+                                      Binding="{Binding LowerQuartileMedianCents, Converter={x:Static conv:AppConverters.Cents}}" />
+                  <DataGridTextColumn Header="30-Tage-Verkauf" Width="120"
+                                      Binding="{Binding SellThrough30Days, Converter={x:Static conv:AppConverters.Ratio}}" />
+                  <DataGridTextColumn Header="Dauer" Width="90"
+                                      Binding="{Binding MedianDaysToSale, Converter={x:Static conv:AppConverters.Days}}" />
+                  <DataGridTextColumn Header="Bester Gewinn" Width="110"
+                                      Binding="{Binding BestOpportunityProfitCents, Converter={x:Static conv:AppConverters.Cents}}" />
+                  <DataGridCheckBoxColumn Header="bestätigt" Binding="{Binding ConfirmedByUser}" Width="80" />
+                </DataGrid.Columns>
+              </DataGrid>
+
+              <StackPanel Grid.Row="1" Margin="0,6">
+                <Expander IsVisible="{Binding HasThinGroups}" Header="Zu wenig Daten">
+                  <ItemsControl ItemsSource="{Binding ThinGroups}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="q:GroupRow">
+                        <TextBlock Classes="muted">
+                          <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0} — nur {1} Angebote, keine Statistik">
+                              <Binding Path="Label" />
+                              <Binding Path="ListingCount" />
+                            </MultiBinding>
+                          </TextBlock.Text>
+                        </TextBlock>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Expander>
+
+                <TextBlock Classes="muted" Margin="0,6,0,0"
+                           Text="Die Statistik gilt immer für eine Gruppe. Eine Kennzahl über die ganze Suche wäre heterogen und darf nie als Referenzpreis dienen." />
+              </StackPanel>
+
+              <!-- Angebote der gewählten Gruppe -->
+              <DockPanel Grid.Row="2">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Angebote der Gruppe" Classes="h2" />
+                  <Button Content="◀" Command="{Binding PreviousPageCommand}" />
+                  <TextBlock Text="{Binding ListingPageText}" VerticalAlignment="Center" Classes="muted" />
+                  <Button Content="▶" Command="{Binding NextPageCommand}" />
+                </StackPanel>
+
+                <DataGrid ItemsSource="{Binding Listings}" AutoGenerateColumns="False">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="Markt" Binding="{Binding Marketplace}" Width="110" />
+                    <DataGridTextColumn Header="Titel" Binding="{Binding Title}" Width="*" />
+                    <DataGridTextColumn Header="Preis" Width="90"
+                                        Binding="{Binding PriceCents, Converter={x:Static conv:AppConverters.Cents}}" />
+                    <DataGridTextColumn Header="Effektiv" Width="90"
+                                        Binding="{Binding EffectivePriceCents, Converter={x:Static conv:AppConverters.Cents}}" />
+                    <DataGridTextColumn Header="Zustand" Width="90"
+                                        Binding="{Binding Condition, Converter={x:Static conv:AppConverters.ConditionText}}" />
+                    <DataGridTextColumn Header="Ergebnis" Width="110"
+                                        Binding="{Binding Outcome, Converter={x:Static conv:AppConverters.OutcomeText}}" />
+                    <DataGridTextColumn Header="Sicherheit" Width="100"
+                                        Binding="{Binding OutcomeConfidence, Converter={x:Static conv:AppConverters.Confidence}}" />
+                    <DataGridTextColumn Header="Grund" Binding="{Binding OutcomeReason}" Width="180" />
+                    <DataGridTextColumn Header="Zuordnung" Width="90"
+                                        Binding="{Binding GroupConfidence, StringFormat='{}{0:P0}'}" />
+                  </DataGrid.Columns>
+                </DataGrid>
+              </DockPanel>
+            </Grid>
+          </DockPanel>
+        </DataTemplate>
+      </ContentControl.ContentTemplate>
+    </ContentControl>
+  </Grid>
+</UserControl>

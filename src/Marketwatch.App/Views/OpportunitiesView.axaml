@@ -1,0 +1,120 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Marketwatch.App.ViewModels"
+             xmlns:conv="using:Marketwatch.App.Converters"
+             x:Class="Marketwatch.App.Views.OpportunitiesView"
+             x:DataType="vm:OpportunitiesViewModel">
+
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top">
+      <Grid ColumnDefinitions="Auto,*">
+        <TextBlock Grid.Column="0" Text="Chancen" Classes="h1" />
+        <Button Grid.Column="1" Content="Aktualisieren" HorizontalAlignment="Right" Command="{Binding RefreshCommand}" />
+      </Grid>
+
+      <!-- Filter -->
+      <Border Classes="card">
+        <WrapPanel>
+          <StackPanel Margin="0,0,16,0">
+            <TextBlock Text="Mindestmarge %" Classes="muted" />
+            <NumericUpDown Value="{Binding MinimumMarginPercent}" Minimum="0" Maximum="500" Width="110" />
+          </StackPanel>
+          <StackPanel Margin="0,0,16,0">
+            <TextBlock Text="Mindestgewinn €" Classes="muted" />
+            <NumericUpDown Value="{Binding MinimumProfitEuro}" Minimum="0" Maximum="100000" Width="110" />
+          </StackPanel>
+          <StackPanel Margin="0,0,16,0">
+            <TextBlock Text="Mindest-n der Referenz" Classes="muted" />
+            <NumericUpDown Value="{Binding MinimumSampleSize}" Minimum="0" Maximum="1000" Width="110" />
+          </StackPanel>
+          <StackPanel Margin="0,0,16,0">
+            <TextBlock Text="Max. Einkauf €" Classes="muted" />
+            <NumericUpDown Value="{Binding MaximumPurchaseEuro}" Minimum="0" Maximum="100000" Width="110" />
+          </StackPanel>
+          <CheckBox Content="Nach Kapitalumschlag sortieren" IsChecked="{Binding SortByCapitalTurnover}"
+                    VerticalAlignment="Bottom" />
+        </WrapPanel>
+      </Border>
+    </StackPanel>
+
+    <Grid RowDefinitions="*,Auto,*,Auto">
+
+      <!-- Getrackte Chancen -->
+      <DockPanel Grid.Row="0">
+        <TextBlock DockPanel.Dock="Top" Text="Aus den beobachteten Suchen" Classes="h2" />
+        <DataGrid ItemsSource="{Binding Tracked}" SelectedItem="{Binding SelectedTracked}" AutoGenerateColumns="False">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Score" Width="60" Binding="{Binding Score, StringFormat='{}{0:N0}'}" />
+            <DataGridTextColumn Header="Gruppe" Binding="{Binding GroupLabel}" Width="200" />
+            <DataGridTextColumn Header="Angebot" Binding="{Binding Title}" Width="*" />
+            <DataGridTextColumn Header="Kauf auf" Binding="{Binding BuyMarketplace}" Width="110" />
+            <DataGridTextColumn Header="Verkauf auf" Binding="{Binding SellMarketplace}" Width="110" />
+            <DataGridTextColumn Header="Einkauf" Width="90"
+                                Binding="{Binding PurchaseCents, Converter={x:Static conv:AppConverters.Cents}}" />
+            <DataGridTextColumn Header="Gewinn" Width="90"
+                                Binding="{Binding ProfitCents, Converter={x:Static conv:AppConverters.Cents}}" />
+            <DataGridTextColumn Header="Marge" Width="80"
+                                Binding="{Binding MarginPercent, Converter={x:Static conv:AppConverters.Percent}}" />
+            <DataGridTextColumn Header="ROI" Width="80"
+                                Binding="{Binding RoiPercent, Converter={x:Static conv:AppConverters.Percent}}" />
+            <DataGridTextColumn Header="Dauer" Width="90"
+                                Binding="{Binding ExpectedDaysToSell, Converter={x:Static conv:AppConverters.Days}}" />
+            <DataGridTextColumn Header="n" Binding="{Binding ReferenceSampleSize}" Width="50" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+
+      <GridSplitter Grid.Row="1" Height="6" HorizontalAlignment="Stretch" Background="#22FFFFFF" />
+
+      <!-- Discovery-Chancen, bewusst getrennt -->
+      <DockPanel Grid.Row="2">
+        <StackPanel DockPanel.Dock="Top">
+          <TextBlock Text="Discovery — nicht getrackte Suchräume" Classes="h2" />
+          <TextBlock Classes="muted"
+                     Text="Getrennt geführt: diese Treffer beruhen auf einem schwächeren Produktabgleich und tragen eine geringere Konfidenz." />
+        </StackPanel>
+        <DataGrid ItemsSource="{Binding Discovery}" SelectedItem="{Binding SelectedDiscovery}" AutoGenerateColumns="False">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Score" Width="60" Binding="{Binding Score, StringFormat='{}{0:N0}'}" />
+            <DataGridTextColumn Header="Angebot" Binding="{Binding Title}" Width="*" />
+            <DataGridTextColumn Header="Markt" Binding="{Binding BuyMarketplace}" Width="110" />
+            <DataGridTextColumn Header="Einkauf" Width="90"
+                                Binding="{Binding PurchaseCents, Converter={x:Static conv:AppConverters.Cents}}" />
+            <DataGridTextColumn Header="Gewinn" Width="90"
+                                Binding="{Binding ProfitCents, Converter={x:Static conv:AppConverters.Cents}}" />
+            <DataGridTextColumn Header="Marge" Width="80"
+                                Binding="{Binding MarginPercent, Converter={x:Static conv:AppConverters.Percent}}" />
+            <DataGridTextColumn Header="n" Binding="{Binding ReferenceSampleSize}" Width="50" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+
+      <!-- Aufgeklappte Kalkulation -->
+      <Border Grid.Row="3" Classes="card" MaxHeight="240">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="Kalkulation" FontWeight="SemiBold" />
+            <Button Content="Merken" Command="{Binding MarkWatchedCommand}" />
+            <Button Content="Verwerfen" Command="{Binding DismissCommand}" />
+            <TextBlock Text="{Binding StatusMessage}" Classes="muted" VerticalAlignment="Center" />
+          </StackPanel>
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Calculation}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CalculationLine">
+                  <Grid ColumnDefinitions="180,100,*" Margin="0,1">
+                    <TextBlock Grid.Column="0" Text="{Binding Label}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Amount, StringFormat='{}{0:N2}'}"
+                               HorizontalAlignment="Right" />
+                    <TextBlock Grid.Column="2" Text="{Binding Explanation}" Classes="muted" Margin="12,0,0,0"
+                               TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

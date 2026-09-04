@@ -517,10 +517,47 @@ public sealed class GroupingPipeline(GroupingRules rules, GroupingOptions? optio
     }
 
     private static List<ProposedGroup> AssignSortOrder(List<ProposedGroup> groups) =>
-        [.. groups
+        [.. DisambiguateLabels(groups)
             .OrderBy(group => group.IsNoise)
             .ThenByDescending(group => group.Size)
             .ThenBy(group => group.Label, StringComparer.Ordinal)];
+
+    /// <summary>
+    /// Two groups can end up with the same label when their titles are equally generic — the classic
+    /// case being cheap games and expensive consoles that all just say "Nintendo Switch". The price
+    /// level is what separates them, so that is what goes into the label. Without this the user sees two
+    /// identical rows and has no way to tell which is which.
+    /// </summary>
+    private static List<ProposedGroup> DisambiguateLabels(List<ProposedGroup> groups)
+    {
+        List<ProposedGroup> result = [];
+
+        foreach (IGrouping<string, ProposedGroup> byLabel in groups.GroupBy(group => group.Label, StringComparer.Ordinal))
+        {
+            if (byLabel.Count() == 1)
+            {
+                result.AddRange(byLabel);
+                continue;
+            }
+
+            foreach (ProposedGroup group in byLabel)
+            {
+                long? median = group.Centroid.MedianPriceCents;
+
+                result.Add(median is null
+                    ? group
+                    : group with
+                    {
+                        Label = string.Create(
+                            CultureInfo.CurrentCulture,
+                            $"{group.Label} · um {median.Value / 100m:N0} €"),
+                        Slug = $"{group.Slug}-{median.Value / 100}",
+                    });
+            }
+        }
+
+        return result;
+    }
 
     private static string? MostCommon(IEnumerable<string?> values)
     {

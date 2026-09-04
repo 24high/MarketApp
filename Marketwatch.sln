@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Marketwatch.Data.Tests", "t
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Marketwatch.Services.Tests", "tests\Marketwatch.Services.Tests\Marketwatch.Services.Tests.csproj", "{A2EAE767-F7F0-4625-AABA-A06BB3AE3243}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Marketwatch.App.Tests", "tests\Marketwatch.App.Tests\Marketwatch.App.Tests.csproj", "{03B91F86-7861-420F-9F5B-C72E70F85862}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -70,6 +72,10 @@ Global
 		{A2EAE767-F7F0-4625-AABA-A06BB3AE3243}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A2EAE767-F7F0-4625-AABA-A06BB3AE3243}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A2EAE767-F7F0-4625-AABA-A06BB3AE3243}.Release|Any CPU.Build.0 = Release|Any CPU
+		{03B91F86-7861-420F-9F5B-C72E70F85862}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{03B91F86-7861-420F-9F5B-C72E70F85862}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{03B91F86-7861-420F-9F5B-C72E70F85862}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{03B91F86-7861-420F-9F5B-C72E70F85862}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{D997162D-59DB-48E0-BB95-7C57815B9319} = {82CCFAC2-CD2B-4B76-92EE-F38BCEE5FE08}
@@ -81,5 +87,6 @@ Global
 		{1F0F14CC-C817-4ED9-9D5B-5D26118CAAFF} = {A7560E3F-314F-4F7E-AADC-985D4B216826}
 		{D70D5B67-6C04-42F7-BFDE-D148DB83E56E} = {A7560E3F-314F-4F7E-AADC-985D4B216826}
 		{A2EAE767-F7F0-4625-AABA-A06BB3AE3243} = {A7560E3F-314F-4F7E-AADC-985D4B216826}
+		{03B91F86-7861-420F-9F5B-C72E70F85862} = {A7560E3F-314F-4F7E-AADC-985D4B216826}
 	EndGlobalSection
 EndGlobal

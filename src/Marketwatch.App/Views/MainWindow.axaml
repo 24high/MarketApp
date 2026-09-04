@@ -1,23 +1,98 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Marketwatch.App.ViewModels"
+        xmlns:views="using:Marketwatch.App.Views"
         x:Class="Marketwatch.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
-        Width="1280" Height="800"
-        MinWidth="960" MinHeight="600"
+        Width="1400" Height="900"
+        MinWidth="1000" MinHeight="640"
         WindowStartupLocation="CenterScreen">
 
-  <Grid RowDefinitions="*,Auto">
-    <StackPanel Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
-      <TextBlock Text="{Binding Title}" FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center" />
-      <TextBlock Text="{Binding StatusText}" Opacity="0.7" HorizontalAlignment="Center" />
-      <TextBlock Text="{Binding DatabasePath}" Opacity="0.45" FontSize="11" HorizontalAlignment="Center" />
-    </StackPanel>
+  <Window.Styles>
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,12,0,6" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Opacity" Value="0.6" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="Margin" Value="0,0,8,8" />
+    </Style>
+    <Style Selector="DataGrid">
+      <Setter Property="RowHeight" Value="26" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="GridLinesVisibility" Value="Horizontal" />
+      <Setter Property="IsReadOnly" Value="True" />
+    </Style>
+  </Window.Styles>
 
-    <Border Grid.Row="1" Padding="12,6" Background="#22FFFFFF">
-      <TextBlock Text="{Binding Version, StringFormat='Version {0}'}" FontSize="12" Opacity="0.6" />
+  <Grid ColumnDefinitions="210,*" RowDefinitions="*,Auto">
+
+    <!-- Navigation -->
+    <Border Grid.Row="0" Grid.Column="0" Background="#18FFFFFF" Padding="8">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="8,8,8,16">
+          <TextBlock Text="Marketwatch" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding Version, StringFormat='Version {0}'}" Classes="muted" />
+        </StackPanel>
+
+        <ListBox ItemsSource="{Binding Pages}"
+                 SelectedItem="{Binding CurrentPage}"
+                 Background="Transparent"
+                 BorderThickness="0">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:IPageViewModel">
+              <TextBlock Text="{Binding Title}" Padding="4" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <!-- Inhalt -->
+    <ContentControl Grid.Row="0" Grid.Column="1" Content="{Binding CurrentPage}" Margin="12">
+      <ContentControl.DataTemplates>
+        <DataTemplate DataType="vm:DashboardViewModel">
+          <views:DashboardView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:WatchesViewModel">
+          <views:WatchesView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:OpportunitiesViewModel">
+          <views:OpportunitiesView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ArbitrageViewModel">
+          <views:ArbitrageView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:SettingsViewModel">
+          <views:SettingsView />
+        </DataTemplate>
+      </ContentControl.DataTemplates>
+    </ContentControl>
+
+    <!-- Statusleiste -->
+    <Border Grid.Row="1" Grid.ColumnSpan="2" Background="#22FFFFFF" Padding="12,6">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding StatusText}" FontSize="12" />
+        <TextBlock Grid.Column="1"
+                   Text="{Binding HealthText}"
+                   FontSize="12"
+                   HorizontalAlignment="Center"
+                   Foreground="{Binding HasHealthProblem, Converter={x:Static views:MainWindow.HealthBrush}}" />
+        <TextBlock Grid.Column="2" Text="{Binding DatabasePath}" Classes="muted" />
+      </Grid>
     </Border>
   </Grid>
-
 </Window>

@@ -1,0 +1,170 @@
+using FluentAssertions;
+using Marketwatch.App.ViewModels;
+using Marketwatch.Core.Adapters;
+using Marketwatch.Services.Queries;
+using Xunit;
+
+namespace Marketwatch.App.Tests;
+
+/// <summary>
+/// View models are tested directly, without a UI thread and without a database. That is only possible
+/// because they know neither Avalonia types nor EF entities — which is the point of the split.
+/// </summary>
+public sealed class DashboardViewModelTests
+{
+    [Fact]
+    public async Task The_dashboard_shows_the_open_value_in_euro()
+    {
+        FakeQueries queries = new()
+        {
+            Dashboard = new DashboardSummary(3, 500, 7, 12345, 12, [], [], [TestRows.Opportunity(1)]),
+        };
+
+        DashboardViewModel viewModel = new(queries);
+        await viewModel.RefreshAsync(CancellationToken.None);
+
+        viewModel.Summary.OpenOpportunities.Should().Be(7);
+        viewModel.OpenValueText.Should().Contain("123");
+        viewModel.TopOpportunities.Should().ContainSingle();
+        viewModel.IsBusy.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_blocked_adapter_produces_a_visible_warning()
+    {
+        FakeQueries queries = new()
+        {
+            Dashboard = DashboardSummary.Empty with
+            {
+                AdapterHealth =
+                [
+                    TestRows.Health("ebay", AdapterHealthState.Blocked),
+                    TestRows.Health("kleinanzeigen", AdapterHealthState.Healthy),
+                ],
+            },
+        };
+
+        DashboardViewModel viewModel = new(queries);
+        await viewModel.RefreshAsync(CancellationToken.None);
+
+        // Without this warning a blocked crawler looks exactly like an empty market.
+        viewModel.HealthWarning.Should().Contain("ebay");
+        viewModel.HealthWarning.Should().NotContain("kleinanzeigen");
+    }
+
+    [Fact]
+    public async Task A_healthy_setup_shows_no_warning_at_all()
+    {
+        FakeQueries queries = new()
+        {
+            Dashboard = DashboardSummary.Empty with
+            {
+                AdapterHealth = [TestRows.Health("kleinanzeigen", AdapterHealthState.Healthy)],
+            },
+        };
+
+        DashboardViewModel viewModel = new(queries);
+        await viewModel.RefreshAsync(CancellationToken.None);
+
+        viewModel.HealthWarning.Should().BeEmpty();
+    }
+}
+
+public sealed class OpportunitiesViewModelTests
+{
+    [Fact]
+    public async Task Tracked_and_discovery_findings_stay_in_separate_lists()
+    {
+        FakeQueries queries = new();
+        queries.Tracked.Add(TestRows.Opportunity(1));
+        queries.Discovery.Add(TestRows.Opportunity(2, discovery: true));
+
+        OpportunitiesViewModel viewModel = CreateViewModel(queries);
+        await viewModel.RefreshAsync(CancellationToken.None);
+
+        viewModel.Tracked.Should().ContainSingle(row => row.Id == 1);
+        viewModel.Discovery.Should().ContainSingle(row => row.Id == 2);
+    }
+
+    [Fact]
+    public async Task The_filters_apply_to_both_sections()
+    {
+        FakeQueries queries = new();
+        queries.Tracked.Add(TestRows.Opportunity(1, marginPercent: 15m));
+        queries.Tracked.Add(TestRows.Opportunity(2, marginPercent: 45m));
+
+        OpportunitiesViewModel viewModel = CreateViewModel(queries);
+        viewModel.MinimumMarginPercent = 30m;
+        await viewModel.RefreshAsync(CancellationToken.None);
+
+        viewModel.Tracked.Should().ContainSingle(row => row.Id == 2);
+    }
+
+    [Fact]
+    public async Task A_thin_reference_sample_can_be_filtered_out()
+    {
+        FakeQueries queries = new();
+        queries.Tracked.Add(TestRows.Opportunity(1, sampleSize: 3));
+        queries.Tracked.Add(TestRows.Opportunity(2, sampleSize: 40));
+
+        OpportunitiesViewModel viewModel = CreateViewModel(queries);
+        viewModel.MinimumSampleSize = 10;
+        await viewModel.RefreshAsync(CancellationToken.None);
+
+        viewModel.Tracked.Should().ContainSingle(row => row.Id == 2);
+    }
+
+    [Fact]
+    public async Task Sorting_by_capital_turnover_beats_sorting_by_score()
+    {
+        FakeQueries queries = new();
+
+        // High score, but the money is tied up for three months.
+        queries.Tracked.Add(TestRows.Opportunity(1, score: 90, profitCents: 4000, purchaseCents: 10000, daysToSell: 90));
+
+        // Lower score, but it turns over in three days.
+        queries.Tracked.Add(TestRows.Opportunity(2, score: 60, profitCents: 1500, purchaseCents: 3000, daysToSell: 3));
+
+        OpportunitiesViewModel viewModel = CreateViewModel(queries);
+        await viewModel.RefreshAsync(CancellationToken.None);
+        viewModel.Tracked[0].Id.Should().Be(1);
+
+        viewModel.SortByCapitalTurnover = true;
+        await viewModel.RefreshAsync(CancellationToken.None);
+        viewModel.Tracked[0].Id.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Selecting_an_opportunity_unfolds_its_calculation()
+    {
+        FakeQueries queries = new();
+        queries.Tracked.Add(TestRows.Opportunity(1));
+
+        OpportunitiesViewModel viewModel = CreateViewModel(queries);
+        await viewModel.RefreshAsync(CancellationToken.None);
+
+        viewModel.SelectedTracked = viewModel.Tracked[0];
+
+        viewModel.Calculation.Should().Contain(line => line.Label == "Kaufpreis");
+        viewModel.Calculation.Should().Contain(line => line.Label.StartsWith("Score:", StringComparison.Ordinal));
+        viewModel.Calculation.Should().OnlyContain(line => line.Explanation.Length > 0);
+    }
+
+    [Fact]
+    public async Task An_unreadable_calculation_does_not_throw()
+    {
+        FakeQueries queries = new();
+        queries.Tracked.Add(TestRows.Opportunity(1) with { CalculationJson = "kein json" });
+
+        OpportunitiesViewModel viewModel = CreateViewModel(queries);
+        await viewModel.RefreshAsync(CancellationToken.None);
+
+        viewModel.SelectedTracked = viewModel.Tracked[0];
+
+        viewModel.Calculation.Should().ContainSingle();
+        viewModel.Calculation[0].Explanation.Should().Contain("unlesbar");
+    }
+
+    private static OpportunitiesViewModel CreateViewModel(FakeQueries queries) =>
+        new(queries, null!, TimeProvider.System);
+}
