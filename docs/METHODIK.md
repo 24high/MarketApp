@@ -150,3 +150,41 @@ mehr an. Eine Korrektur, die beim nächsten Crawl überschrieben wird, wäre sch
 **Qualitätsmaße je Gruppe:** Größe, Kohäsion (mittlere Ähnlichkeit innerhalb der Gruppe),
 Variationskoeffizient des Preises und ein Split-Vorschlag, wenn die Preise zwei klar getrennte Niveaus
 bilden (größte relative Lücke, beide Seiten mindestens drei Angebote, Medianverhältnis ≥ 3).
+
+## Preisstatistik (Meilenstein 5)
+
+Berechnet je `watch_group` × Marktplatz (einzeln und marktübergreifend) × Zustand × Zeitfenster
+(24 h / 7 d / 30 d / 90 d) × Stichprobenart (aktiv / verkauft) × mit oder ohne Versand.
+
+**Ausreißerbereinigung per MAD.** Die Standardabweichung wird von genau den Ausreißern verzerrt, die sie
+finden soll. Verwendet wird deshalb die mittlere absolute Abweichung vom Median:
+
+```
+MAD = median(|x_i − median(x)|)
+Ausreißer, wenn |x_i − median(x)| > 3 · 1,4826 · MAD
+```
+
+Der Faktor 1,4826 macht die MAD unter Normalverteilung mit einer Standardabweichung vergleichbar.
+Zwei Rückfallebenen: ist die MAD null (mehr als die Hälfte der Angebote hat denselben Preis), greift der
+1,5-fache Interquartilsabstand; ist auch der null, bleibt nur noch die Regel „alles jenseits des
+Zehnfachen des Medians gehört nicht dazu".
+
+*Warum das zählt:* elf Spiele um 40 € plus eine falsch einsortierte Konsole zu 300 € ergeben einen
+Mittelwert von 61 € — mehr als jedes reale Angebot. Nach der Filterung liegt er wieder bei 43 €.
+
+**Kennzahlen:** Mittelwert, Median, **getrimmter Mittelwert** (10 % je Seite, die Hauptkennzahl),
+Standardabweichung, Perzentile p05/p10/p25/p75/p90/p95 und die **untere Preisleiter**: Minimum,
+Mittelwert und Median des untersten Quartils sowie der untersten 10 %. Letztere beschreibt den
+realistischen Einkaufskorridor — der Median beschreibt, was man beim Verkauf erwarten darf.
+
+Perzentile werden linear zwischen den Ordnungsstatistiken interpoliert.
+
+**Unter fünf Angeboten wird nichts gespeichert.** Kein Median, keine Rate, keine Zeile. Eine fehlende
+Zeile ist ehrlich; ein Median aus drei Angeboten lädt zu genau der falschen Kaufentscheidung ein.
+
+**Mit Versand heißt: Versand bekannt.** Für die Variante „inklusive Versand" zählen nur Angebote, deren
+Versandkosten der Marktplatz tatsächlich nennt. Unbekannte Versandkosten als null zu behandeln würde die
+Effektivpreise auf allen Märkten systematisch zu niedrig ausweisen, die keine Versandkosten ausweisen.
+
+**Tagessnapshot.** Pro Tag und Kombination existiert genau eine Zeile (Eindeutigkeitsindex); ein
+erneuter Lauf am selben Tag aktualisiert sie, statt die Zeitreihe zu verdoppeln.

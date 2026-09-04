@@ -7,6 +7,7 @@ using Marketwatch.Data.Entities;
 using Marketwatch.Data.Repositories;
 using Marketwatch.Services.Crawling;
 using Marketwatch.Services.Grouping;
+using Marketwatch.Services.Statistics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -39,6 +40,11 @@ internal sealed class TestHarness : IAsyncDisposable, IDbContextFactory<Marketwa
         Watches = new WatchRepository(this);
 
         Grouping = new ListingGroupingService(this, GroupingRules.Default, time, NullLogger<ListingGroupingService>.Instance);
+        Statistics = new PriceStatisticsService(
+            this,
+            time,
+            Options.Create(new MarketwatchOptions()),
+            NullLogger<PriceStatisticsService>.Instance);
         GroupEditor = new WatchGroupEditor(this, time);
 
         Executor = new CrawlExecutor(
@@ -48,6 +54,7 @@ internal sealed class TestHarness : IAsyncDisposable, IDbContextFactory<Marketwa
             this,
             health,
             Grouping,
+            Statistics,
             time,
             Options.Create(new MarketwatchOptions()),
             NullLogger<CrawlExecutor>.Instance);
@@ -66,6 +73,8 @@ internal sealed class TestHarness : IAsyncDisposable, IDbContextFactory<Marketwa
     public CrawlExecutor Executor { get; }
 
     public ListingGroupingService Grouping { get; }
+
+    public PriceStatisticsService Statistics { get; }
 
     public WatchGroupEditor GroupEditor { get; }
 
