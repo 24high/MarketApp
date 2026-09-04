@@ -36,6 +36,15 @@ public class Watch
 
     public string? Notes { get; set; }
 
+    /// <summary>Whether findings on this watch trigger a notification.</summary>
+    public bool AlertsEnabled { get; set; }
+
+    /// <summary>Minimum margin for an alert, in hundredths of a percent (3500 = 35 %).</summary>
+    public int? AlertMinMarginBasisPoints { get; set; }
+
+    /// <summary>Minimum absolute profit for an alert, in cents.</summary>
+    public long? AlertMinProfitCents { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset? LastCrawlStartedAt { get; set; }

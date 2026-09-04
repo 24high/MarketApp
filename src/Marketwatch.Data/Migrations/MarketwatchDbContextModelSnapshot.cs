@@ -726,6 +726,15 @@ namespace Marketwatch.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("AlertMinMarginBasisPoints")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("AlertMinProfitCents")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("AlertsEnabled")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Category")
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");

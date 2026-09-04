@@ -7,6 +7,9 @@ using Marketwatch.Data.Entities;
 using Marketwatch.Data.Repositories;
 using Marketwatch.Services.Crawling;
 using Marketwatch.Services.Grouping;
+using Marketwatch.Services.Notifications;
+using Marketwatch.Services.Opportunities;
+using Marketwatch.Services.Pricing;
 using Marketwatch.Services.Statistics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -47,6 +50,16 @@ internal sealed class TestHarness : IAsyncDisposable, IDbContextFactory<Marketwa
             NullLogger<PriceStatisticsService>.Instance);
         GroupEditor = new WatchGroupEditor(this, time);
 
+        FeeProfiles = new FeeProfileProvider(this, time);
+        Notifications = new RecordingNotificationSink();
+        Opportunities = new OpportunityEvaluationService(
+            this,
+            FeeProfiles,
+            new NotificationDispatcher([Notifications], NullLogger<NotificationDispatcher>.Instance),
+            time,
+            Options.Create(new MarketwatchOptions()),
+            NullLogger<OpportunityEvaluationService>.Instance);
+
         Executor = new CrawlExecutor(
             [adapter],
             Listings,
@@ -55,6 +68,7 @@ internal sealed class TestHarness : IAsyncDisposable, IDbContextFactory<Marketwa
             health,
             Grouping,
             Statistics,
+            Opportunities,
             time,
             Options.Create(new MarketwatchOptions()),
             NullLogger<CrawlExecutor>.Instance);
@@ -75,6 +89,12 @@ internal sealed class TestHarness : IAsyncDisposable, IDbContextFactory<Marketwa
     public ListingGroupingService Grouping { get; }
 
     public PriceStatisticsService Statistics { get; }
+
+    public FeeProfileProvider FeeProfiles { get; }
+
+    public OpportunityEvaluationService Opportunities { get; }
+
+    public RecordingNotificationSink Notifications { get; }
 
     public WatchGroupEditor GroupEditor { get; }
 
@@ -209,6 +229,22 @@ internal sealed class FakeHealthMonitor : IAdapterHealthMonitor
 
     public void SetDisabled(string marketplace, bool disabled, string? reason = null) =>
         State = disabled ? AdapterHealthState.Disabled : AdapterHealthState.Healthy;
+}
+
+/// <summary>Notification channel that records instead of sending.</summary>
+internal sealed class RecordingNotificationSink : INotificationSink
+{
+    public string Name => "Test";
+
+    public bool IsEnabled { get; set; } = true;
+
+    public List<Notification> Sent { get; } = [];
+
+    public Task SendAsync(Notification notification, CancellationToken cancellationToken)
+    {
+        Sent.Add(notification);
+        return Task.CompletedTask;
+    }
 }
 
 internal static class TestListings

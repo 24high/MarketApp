@@ -22,6 +22,10 @@ public sealed class MarketwatchOptions
     public StatisticsOptions Statistics { get; set; } = new();
 
     public TaxationOptions Taxation { get; set; } = new();
+
+    public AlertOptions Alerts { get; set; } = new();
+
+    public ScoringOptions Scoring { get; set; } = new();
 }
 
 public sealed class CrawlingOptions
@@ -88,6 +92,66 @@ public sealed class StatisticsOptions
 
     /// <summary>Share trimmed from each end for the trimmed mean, in percent.</summary>
     public double TrimPercent { get; set; } = 10.0;
+}
+
+public sealed class AlertOptions
+{
+    /// <summary>Default threshold when a watch does not set its own, in percent.</summary>
+    public decimal DefaultMinMarginPercent { get; set; } = 35m;
+
+    /// <summary>Default minimum absolute profit when a watch does not set its own, in cents.</summary>
+    public long DefaultMinProfitCents { get; set; } = 2000;
+
+    public bool DesktopEnabled { get; set; } = true;
+
+    public string? DiscordWebhookUrl { get; set; }
+
+    public string? TelegramBotToken { get; set; }
+
+    public string? TelegramChatId { get; set; }
+
+    public string? SmtpHost { get; set; }
+
+    public int SmtpPort { get; set; } = 587;
+
+    public bool SmtpUseSsl { get; set; } = true;
+
+    public string? SmtpUser { get; set; }
+
+    public string? EmailFrom { get; set; }
+
+    public string? EmailTo { get; set; }
+}
+
+/// <summary>
+/// Weights of the opportunity score. Exposed in the settings because the right weighting depends on how
+/// the user trades, not on what a default thinks is reasonable.
+/// </summary>
+public sealed class ScoringOptions
+{
+    public double MarginPoints { get; set; } = 35;
+
+    public double ProfitPoints { get; set; } = 25;
+
+    public double LiquidityPoints { get; set; } = 20;
+
+    public double DataQualityPoints { get; set; } = 12;
+
+    public double FreshnessPoints { get; set; } = 8;
+
+    public decimal TargetMarginPercent { get; set; } = 40m;
+
+    public long TargetProfitCents { get; set; } = 3000;
+
+    public double TargetSellThrough { get; set; } = 0.6;
+
+    public int TargetSampleSize { get; set; } = 30;
+
+    /// <summary>
+    /// Whether the buyer is assumed to pay for shipping on the sale. Off by default: assuming the buyer
+    /// pays makes every margin look better than it is.
+    /// </summary>
+    public bool AssumeBuyerPaysShipping { get; set; }
 }
 
 public sealed class TaxationOptions

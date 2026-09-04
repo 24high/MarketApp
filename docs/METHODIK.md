@@ -240,3 +240,41 @@ Verpackung und Fixgebühr sind weg. Der Erwartungswert ist deshalb
 **Versandschätzung.** Ist das Gewicht unbekannt, wird mit 1000 g gerechnet und der günstigste Tarif des
 hinterlegten Versanddienstleisters genommen, der dieses Gewicht trägt. Bewusst eher zu schwer geschätzt:
 ein zu niedriger Versandansatz macht aus einem Verlust einen scheinbaren Gewinn.
+
+## Opportunity-Score (Meilenstein 7)
+
+Für jedes aktive Angebot in einer echten Produktgruppe: Referenzpreis bestimmen, Marge rechnen,
+bewerten.
+
+**Referenzpreis** ist der **Sold-Median derselben Gruppe im selben Zustand** im besten Zielmarkt.
+Nie der Mittelwert aktiver Angebote (das ist die Preisvorstellung der Verkäufer), nie eine
+Watch-Gesamtstatistik (die ist per Definition heterogen). Gibt es für die Gruppe keine Verkaufsdaten,
+entsteht **keine** Chance — lieber keine Aussage als eine erfundene.
+
+**Score 0–100**, gewichtete Summe mit Sättigung:
+
+| Komponente | Punkte | Volle Punkte bei |
+|---|---:|---|
+| Marge in % | 35 | 40 % vom Verkaufspreis |
+| Absoluter Gewinn | 25 | 30 € je Stück |
+| Liquidität | 20 | 60 % Sell-Through in 30 Tagen |
+| Datenlage | 12 | 30 verkaufte Vergleichsangebote, enge Streuung, sicheres Matching |
+| Frische | 8 | gerade eingestellt (linear über 3 Tage) |
+
+Anschließend Maluspunkte: hohe Preisstreuung in der Referenzgruppe (×0,8), unbekannter Zustand (×0,9),
+sperriger Artikel (×0,95).
+
+Warum diese Mischung: Die Marge allein stellt 60 % auf ein Drei-Euro-Kabel über 35 % auf eine
+200-Euro-Konsole — deshalb zählt der absolute Gewinn eigenständig. Und 40 % Marge, die ein halbes Jahr
+im Regal stehen, sind weniger wert als 20 % in zwei Wochen — deshalb die Liquidität. Fehlen
+Verkaufsdaten für die Liquidität, gibt es die halbe Punktzahl: das Geschäft ist damit nicht disqualifiziert,
+aber eben auch nicht bestätigt.
+
+Ein Geschäft ohne Gewinn bekommt 0 Punkte, unabhängig von allem anderen.
+
+**Konservative Grundannahme:** der Versand geht zu unseren Lasten (`AssumeBuyerPaysShipping = false`).
+Anzunehmen, der Käufer zahle ihn, lässt jede Marge besser aussehen, als sie ist.
+
+**Alarme** greifen pro Watch mit eigener Marge- und Gewinnschwelle; Kanäle sind Desktop, E-Mail,
+Telegram und Discord. Ein fehlschlagender Kanal wird protokolliert und übersprungen — ein Alarm, der
+Telegram nicht erreicht, muss trotzdem auf dem Desktop ankommen.

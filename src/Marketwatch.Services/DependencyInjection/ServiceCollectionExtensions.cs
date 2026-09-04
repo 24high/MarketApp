@@ -1,6 +1,8 @@
 using Marketwatch.Core.Grouping;
 using Marketwatch.Services.Crawling;
 using Marketwatch.Services.Grouping;
+using Marketwatch.Services.Notifications;
+using Marketwatch.Services.Opportunities;
 using Marketwatch.Services.Pricing;
 using Marketwatch.Services.Statistics;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +24,11 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<WatchGroupEditor>();
         services.AddSingleton<PriceStatisticsService>();
         services.AddSingleton<FeeProfileProvider>();
+        services.AddSingleton<OpportunityEvaluationService>();
+
+        services.AddSingleton<NotificationDispatcher>();
+        services.AddSingleton<INotificationSink, DiscordNotificationSink>();
+        services.AddSingleton<INotificationSink, TelegramNotificationSink>();
 
         services.AddSingleton<ICrawlQueue, CrawlQueue>();
         services.AddSingleton<CrawlExecutor>();
