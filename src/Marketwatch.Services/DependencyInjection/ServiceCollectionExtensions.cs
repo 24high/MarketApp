@@ -1,6 +1,7 @@
 using Marketwatch.Core.Grouping;
 using Marketwatch.Services.Crawling;
 using Marketwatch.Services.Grouping;
+using Marketwatch.Services.Pricing;
 using Marketwatch.Services.Statistics;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -20,6 +21,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ListingGroupingService>();
         services.AddSingleton<WatchGroupEditor>();
         services.AddSingleton<PriceStatisticsService>();
+        services.AddSingleton<FeeProfileProvider>();
 
         services.AddSingleton<ICrawlQueue, CrawlQueue>();
         services.AddSingleton<CrawlExecutor>();

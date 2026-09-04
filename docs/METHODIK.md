@@ -188,3 +188,55 @@ Effektivpreise auf allen Märkten systematisch zu niedrig ausweisen, die keine V
 
 **Tagessnapshot.** Pro Tag und Kombination existiert genau eine Zeile (Eindeutigkeitsindex); ein
 erneuter Lauf am selben Tag aktualisiert sie, statt die Zeitreihe zu verdoppeln.
+
+## Gebühren, Steuern und Marge (Meilenstein 6)
+
+```
+Einkaufskosten = Kaufpreis + Versand_ein
+Bruttoerlös    = Verkaufspreis + Versanderstattung
+Erlös_netto    = Bruttoerlös − Provision − Zahlungsgebühr − Fixgebühr
+                 − Versand_aus − Verpackung − Umsatzsteuer − Retourenerwartung
+Gewinn         = Erlös_netto − Einkaufskosten
+Marge_%        = Gewinn / Verkaufspreis · 100      (Primärkennzahl)
+ROI_%          = Gewinn / Einkaufskosten · 100     (Sekundärkennzahl)
+```
+
+Die Provision wird auf den Bruttoerlös gerechnet, weil die Marktplätze sie auf den Gesamtbetrag
+erheben, den der Käufer zahlt. Die **Marge** bezieht sich dagegen bewusst auf den Verkaufspreis ohne
+Versanderstattung: durchgereichtes Porto ist kein Verdienst am Artikel.
+
+### Die drei Steuermodi an einem Beispiel
+
+Einkauf 40,00 € (Abholung), Verkauf 100,00 € plus 5,00 € Versanderstattung, 11 % Provision,
+0,35 € Fixgebühr, 5,49 € Paket, 0,60 € Verpackung, keine Retouren.
+
+| Posten | § 19 Kleinunternehmer | § 25a Differenz | Regelbesteuerung |
+|---|---:|---:|---:|
+| Bruttoerlös | 105,00 | 105,00 | 105,00 |
+| Provision (11 %) | −11,55 | −11,55 | −11,55 |
+| Fixgebühr | −0,35 | −0,35 | −0,35 |
+| Versand + Verpackung | −6,09 | −6,09 | −6,09 |
+| Umsatzsteuer | 0,00 | −10,38 | −16,76 |
+| **Nettoerlös** | **87,01** | **76,63** | **70,25** |
+| Einkauf | −40,00 | −40,00 | −40,00 |
+| **Gewinn** | **47,01** | **36,63** | **30,25** |
+| Marge | 47,0 % | 36,6 % | 30,3 % |
+| ROI | 117,5 % | 91,6 % | 75,6 % |
+
+- **§ 19 UStG:** keine Umsatzsteuer, kein Vorsteuerabzug.
+- **§ 25a UStG (Differenzbesteuerung):** Steuer nur auf die Differenz, hier 65,00 € × 19/119 = 10,38 €.
+  Verkauft man unter Einkaufspreis, fällt keine Steuer an — und es gibt auch keine Erstattung.
+  Ein Vorsteuerabzug auf den Einkauf ist ausgeschlossen; das ist der Preis für die Differenzbesteuerung.
+- **Regelbesteuerung:** 19/119 des gesamten Bruttoerlöses, hier 16,76 €. Beim Ankauf von Privat gibt es
+  keine Vorsteuer zum Abziehen — genau deshalb ist dieser Modus im Gebrauchtwarenhandel so teuer.
+
+Zwischen dem günstigsten und dem teuersten Modus liegen bei diesem Geschäft **16,8 Prozentpunkte
+Marge**. Der Modus ist damit keine Formalie, sondern die zweitgrößte Stellschraube nach dem Einkaufspreis.
+
+**Retourenerwartung.** Kommt ein Verkauf zurück, werden Erlös und Provision erstattet, aber Versand,
+Verpackung und Fixgebühr sind weg. Der Erwartungswert ist deshalb
+`Retourenquote × (Versand_aus + Verpackung + Fixgebühr)`.
+
+**Versandschätzung.** Ist das Gewicht unbekannt, wird mit 1000 g gerechnet und der günstigste Tarif des
+hinterlegten Versanddienstleisters genommen, der dieses Gewicht trägt. Bewusst eher zu schwer geschätzt:
+ein zu niedriger Versandansatz macht aus einem Verlust einen scheinbaren Gewinn.
