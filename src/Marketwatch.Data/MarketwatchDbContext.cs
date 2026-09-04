@@ -30,6 +30,8 @@ public class MarketwatchDbContext(DbContextOptions<MarketwatchDbContext> options
 
     public DbSet<ShippingTariff> ShippingTariffs => Set<ShippingTariff>();
 
+    public DbSet<CrawlRun> CrawlRuns => Set<CrawlRun>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         ArgumentNullException.ThrowIfNull(configurationBuilder);

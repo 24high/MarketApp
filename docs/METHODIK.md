@@ -46,3 +46,56 @@ verhindert Doppelungen der Zeitreihe.
 - §7 Gebühren-, Steuer- und Margenmodell (Meilenstein 6)
 - §8 Opportunity-Score (Meilenstein 7)
 - §10 Cross-Market-Matching und Arbitrage-Matrix (Meilenstein 9)
+
+## Verkaufserkennung und Zensierung (Meilenstein 3)
+
+**Die Regeln im Klartext** (`OutcomeRules`, vollständig unit-getestet):
+
+| Situation | Ergebnis | Konfidenz | Begründung |
+|---|---|---|---|
+| Marktplatz meldet den Verkauf (eBay „Verkauft") | verkauft | hoch | direkte Aussage der Quelle |
+| Identisches Angebot taucht mit neuer ID auf | Vorgänger unverkauft | mittel | Wiedereinstellung nach erfolgloser Auktion |
+| Auktion verschwindet deutlich vor Endzeit | verkauft | mittel | Sofortkauf gezogen — oder vom Verkäufer beendet |
+| Auktion endet mit Geboten | verkauft | mittel | ein verdeckter Mindestpreis kann trotzdem verfehlt sein |
+| Auktion endet ohne Gebote | unverkauft | hoch | eindeutig |
+| Auktion endet, Gebotszahl unbekannt | unbekannt | niedrig | wird nicht geraten |
+| Inserat ohne Endzeit verschwindet | verkauft | mittel | Verkauf und Löschung sind von außen nicht unterscheidbar |
+| Inserat ohne Endzeit läuft noch | aktiv (rechtszensiert) | hoch | „läuft noch" ist **nicht** „nicht verkauft" |
+| Seit über 30 Tagen nicht gesehen, nie als verschwunden bestätigt | unbekannt | niedrig | die Suche deckt es vermutlich nicht mehr ab |
+
+Ein Angebot, das wieder auftaucht, verliert seine Verschwundenmarkierung und einen allein daraus
+abgeleiteten Verkaufsstatus — sichtbar heißt verfügbar.
+
+**Ein unvollständiger Crawl darf nichts über Verschwundenes aussagen.** Nur ein Lauf, der bis zum Ende
+durchlief und nicht blockiert wurde (`crawl_runs.was_complete`), löst die Verschwundenprüfung aus. Ohne
+diese Regel würde eine Sperre oder ein Layoutwechsel schlagartig hunderte Angebote „verkaufen".
+
+**Kaplan-Meier statt naiver Quote.** Die Verkaufsgeschwindigkeit wird über die Standzeiten geschätzt.
+Für jedes Ereigniszeitpunkt t gilt
+
+```
+S(t) = ∏  (1 − d_i / n_i)      d_i = Verkäufe zum Zeitpunkt t_i,  n_i = noch im Risiko
+      t_i ≤ t
+```
+
+Zensierte Beobachtungen (Angebot läuft noch) verlassen die Risikomenge, ohne einen Sprung zu erzeugen.
+Die naive Quote „verkauft / alle" zählt sie dagegen als Misserfolg und unterschätzt die
+Verkaufswahrscheinlichkeit systematisch — und zwar umso stärker, je frischer die Daten sind.
+
+*Nachgerechnetes Beispiel* (steht so als Test): Sechs Angebote, verkauft nach 2, 3, 5 und 9 Tagen, noch
+laufend nach 4 und 7 Tagen.
+
+| t | im Risiko | Verkäufe | S(t) |
+|---|---|---|---|
+| 2 | 6 | 1 | 5/6 = 0,833 |
+| 3 | 5 | 1 | 0,667 |
+| 4 | — | zensiert | 0,667 |
+| 5 | 3 | 1 | 0,444 |
+| 7 | — | zensiert | 0,444 |
+| 9 | 1 | 1 | 0,000 |
+
+Median-Verkaufsdauer = 5 Tage (erster Zeitpunkt mit S ≤ 0,5).
+
+**Sell-Through über den Beobachtungshorizont hinaus wird nicht angegeben.** Wer nur eine Woche
+beobachtet hat, kann über 30 Tage nichts sagen; die Funktion liefert dann `null` statt einer zu
+niedrigen Zahl.

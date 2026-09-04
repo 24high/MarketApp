@@ -5,6 +5,7 @@ using Marketwatch.App.ViewModels;
 using Marketwatch.Core.Configuration;
 using Marketwatch.Data.DependencyInjection;
 using Marketwatch.Data.Seeding;
+using Marketwatch.Services.DependencyInjection;
 using Marketwatch.Services.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -105,6 +106,7 @@ internal static class Program
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddMarketwatchData(AppPaths.DatabaseFilePath);
         builder.Services.AddMarketwatchAdapters(AppPaths.DataDirectory);
+        builder.Services.AddMarketwatchServices();
         builder.Services.AddSingleton<StartupSummaryProvider>();
         builder.Services.AddSingleton<StartupSummaryHolder>();
         builder.Services.AddTransient(provider =>

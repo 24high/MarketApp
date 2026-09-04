@@ -1,3 +1,4 @@
+using Marketwatch.Data.Repositories;
 using Marketwatch.Data.Seeding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +21,8 @@ public static class ServiceCollectionExtensions
             options.UseSqlite($"Data Source={databaseFilePath}"));
 
         services.AddSingleton<DatabaseInitializer>();
+        services.AddSingleton<IListingRepository, ListingRepository>();
+        services.AddSingleton<IWatchRepository, WatchRepository>();
 
         return services;
     }

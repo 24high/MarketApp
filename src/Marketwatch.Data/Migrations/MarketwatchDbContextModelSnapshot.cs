@@ -17,6 +17,62 @@ namespace Marketwatch.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.30");
 
+            modelBuilder.Entity("Marketwatch.Data.Entities.CrawlRun", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DisappearedListingCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Marketplace")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("NewListingCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PriceChangeCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ResultCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UpdatedListingCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("WasComplete")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("WatchId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Marketplace", "StartedAt");
+
+                    b.HasIndex("WatchId", "StartedAt");
+
+                    b.ToTable("crawl_runs", (string)null);
+                });
+
             modelBuilder.Entity("Marketwatch.Data.Entities.FeeProfile", b =>
                 {
                     b.Property<long>("Id")
@@ -793,6 +849,16 @@ namespace Marketwatch.Data.Migrations
                     b.HasIndex("WatchId", "IsNoise", "SortOrder");
 
                     b.ToTable("watch_groups", (string)null);
+                });
+
+            modelBuilder.Entity("Marketwatch.Data.Entities.CrawlRun", b =>
+                {
+                    b.HasOne("Marketwatch.Data.Entities.Watch", "Watch")
+                        .WithMany()
+                        .HasForeignKey("WatchId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Watch");
                 });
 
             modelBuilder.Entity("Marketwatch.Data.Entities.Listing", b =>

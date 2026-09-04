@@ -123,6 +123,9 @@ dotnet_diagnostic.CA1031.severity = none
 dotnet_diagnostic.CA1707.severity = none
 # CA1062 (Null-Pruefung oeffentlicher Parameter) ist bei aktiviertem Nullable redundant.
 dotnet_diagnostic.CA1062.severity = none
+# CA1711 verbietet Typnamen mit reservierten Suffixen. Eine Arbeitswarteschlange "CrawlQueue" zu
+# nennen ist aber genau die richtige Bezeichnung; die Regel zielt auf Framework-Basistypen.
+dotnet_diagnostic.CA1711.severity = none
 
 [tests/**/*.cs]
 dotnet_diagnostic.CA1861.severity = none
