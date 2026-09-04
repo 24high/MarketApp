@@ -1,0 +1,88 @@
+{
+  "$comment": "Extraktionsregeln der Gruppierung. Bewusst Daten statt Code: neue Kategorien und Plattformen kommen ohne Codeänderung dazu. Der Nutzer kann diese Datei im Anwendungsdatenverzeichnis überschreiben.",
+  "genericAccessoryTokens": [
+    "kabel", "ladekabel", "netzteil", "adapter", "huelle", "schutzhuelle", "tasche", "case",
+    "aufkleber", "sticker", "handbuch", "anleitung", "spieleberater", "loesungsbuch",
+    "leerkarton", "leerhuelle", "ovpnur", "nurovp", "nurhuelle", "nuranleitung",
+    "ersatzteil", "ersatzteile", "bastler", "bastlerware", "defekt", "reparatur",
+    "schutzfolie", "displayschutz", "halterung", "standfuss", "dockingstation",
+    "poster", "flyer", "werbung", "katalog"
+  ],
+  "$comment2": "descriptorTokens beschreiben Zustand, Verpackung, Region oder Farbe. Sie zaehlen fuer die Aehnlichkeit mit, taugen aber nie als Produktname - sonst trennt 'Zelda Ocarina CIB' von 'Zelda Ocarina Modul'.",
+  "descriptorTokens": [
+    "modul", "lose", "cartridge", "getestet", "funktioniert", "komplett", "cib", "boxed",
+    "pal", "ntsc", "usk", "ovp", "originalverpackt", "import", "deutsch", "englisch", "japan",
+    "spiel", "spiele", "game", "games", "version", "edition", "zustand", "gebraucht",
+    "weiss", "schwarz", "rot", "blau", "gruen", "gelb", "grau", "silber", "gold", "pink", "lila"
+  ],
+  "bundleTokens": ["konvolut", "sammlung", "paket", "bundle", "lot", "sammelauflösung", "posten"],
+  "capacityPattern": "\\b(\\d{1,4})\\s?(gb|tb|mb)\\b",
+  "categories": [
+    {
+      "key": "videogames",
+      "triggerTokens": ["nintendo", "playstation", "xbox", "sega", "gameboy", "switch", "wii", "ps4", "ps5"],
+      "brands": ["nintendo", "sony", "microsoft", "sega", "atari"],
+      "platforms": {
+        "nes": ["nes"],
+        "snes": ["snes", "supernintendo"],
+        "n64": ["n64", "nintendo64"],
+        "gamecube": ["gamecube", "ngc"],
+        "wii": ["wii"],
+        "wiiu": ["wiiu"],
+        "switch": ["switch", "oled", "switch2"],
+        "gameboy": ["gameboy", "gb", "gbc", "gba"],
+        "ds": ["ds", "nds"],
+        "3ds": ["3ds", "2ds"],
+        "ps1": ["ps1", "psx", "psone"],
+        "ps2": ["ps2"],
+        "ps3": ["ps3"],
+        "ps4": ["ps4"],
+        "ps5": ["ps5"],
+        "xbox360": ["xbox360"],
+        "xboxone": ["xboxone"],
+        "megadrive": ["megadrive", "genesis"]
+      },
+      "franchises": {
+        "zelda": ["zelda", "ocarina", "majora", "twilight", "skyward", "breath", "tears", "hyrule", "link"],
+        "mario": ["mario", "odyssey", "sunshine", "galaxy", "kart", "luigi", "yoshi", "peach"],
+        "pokemon": ["pokemon", "pikachu", "arceus", "karmesin", "purpur", "smaragd", "saphir", "rubin"],
+        "metroid": ["metroid", "samus", "prime", "dread"],
+        "donkeykong": ["donkeykong", "donkey", "kong"],
+        "animalcrossing": ["animalcrossing", "animal", "crossing", "leafs"],
+        "fifa": ["fifa", "eafc"],
+        "cod": ["callofduty", "warzone", "modernwarfare"],
+        "gta": ["gta", "grandtheftauto"]
+      },
+      "editions": [
+        "limited", "collectors", "collector", "special", "deluxe", "edition", "remastered",
+        "pal", "ntsc", "cib", "komplett", "ovp", "steelbook", "amiibo"
+      ],
+      "hardwareTokens": ["konsole", "console", "bundle", "oled", "lite", "xl", "slim", "pro"]
+    },
+    {
+      "key": "electronics",
+      "triggerTokens": ["iphone", "ipad", "samsung", "galaxy", "macbook", "thinkpad", "laptop", "smartphone"],
+      "brands": ["apple", "samsung", "sony", "lenovo", "dell", "hp", "xiaomi", "huawei", "google"],
+      "platforms": {},
+      "franchises": {
+        "iphone": ["iphone"],
+        "ipad": ["ipad"],
+        "galaxy": ["galaxy"],
+        "pixel": ["pixel"],
+        "macbook": ["macbook"],
+        "thinkpad": ["thinkpad"]
+      },
+      "editions": ["pro", "max", "mini", "plus", "ultra", "air", "se"],
+      "hardwareTokens": []
+    },
+    {
+      "key": "media",
+      "triggerTokens": ["buch", "roman", "cd", "vinyl", "lp", "dvd", "bluray"],
+      "brands": [],
+      "platforms": {},
+      "franchises": {},
+      "editions": ["erstausgabe", "hardcover", "taschenbuch", "gebunden", "remaster", "digipak"],
+      "hardwareTokens": []
+    }
+  ]
+}

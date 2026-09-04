@@ -99,3 +99,54 @@ Median-Verkaufsdauer = 5 Tage (erster Zeitpunkt mit S ≤ 0,5).
 **Sell-Through über den Beobachtungshorizont hinaus wird nicht angegeben.** Wer nur eine Woche
 beobachtet hat, kann über 30 Tage nichts sagen; die Funktion liefert dann `null` statt einer zu
 niedrigen Zahl.
+
+## Gruppierung (Meilenstein 4)
+
+Ein Suchbegriff ist kein Produkt. Die Pipeline zerlegt die Treffer einer Watch in Produktgruppen; alle
+Statistiken, Margen und Arbitragezeilen beziehen sich danach auf diese Gruppen.
+
+**Reihenfolge der Signale** — Identifier schlägt Titel, Titel schlägt Preis, und **Preis darf nur
+trennen, nie zusammenführen**. Zwei Angebote, die sich im Preis einig sind, aber nicht im Produkt, sind
+der klassische Weg zu einem selbstbewussten falschen Referenzpreis.
+
+1. **Zubehör und Konvolute raus.** Kabel, Hüllen, Leerkartons, Ersatzteile und Sammelposten kommen in
+   eigene Gruppen mit `is_noise = true` und sind aus jeder Statistik ausgeschlossen.
+2. **Identifier.** Gleiche EAN/ASIN/ISBN/MPN heißt gleiches Produkt, unabhängig vom Titel.
+3. **Normalisierung.** Kleinschreibung, Umlaut-Transliteration, Sonderzeichen weg, Marktplatz-Rauschen
+   („neu", „ovp", „blitzversand", „verkaufe") entfernt. Wörter, die den Artikel selbst verändern
+   („defekt", „konvolut", „nur hülle"), bleiben stehen.
+4. **Entity-Extraktion** über die Regeldatei `default-grouping-rules.json`: Marke, Plattform, Franchise,
+   Edition, Kapazität. Die Regeln sind Daten, keine Logik — eine neue Plattform kostet keine Codezeile.
+5. **Clustering** in Blöcken gleicher Plattform und Franchise, Leader-Verfahren plus Merge-Durchlauf.
+   Bewusst deterministisch: gleiche Eingabe muss immer dieselben Gruppen ergeben, sonst brechen alle
+   Zeitreihen.
+
+**Ähnlichkeit** = 0,25 · Trigramm-Dice + 0,55 · gewichtete Token-Überlappung + 0,20 · Attributübereinstimmung.
+
+Die Gewichtung der Tokens ist der entscheidende Punkt. Ohne sie sind „Super Mario Odyssey Nintendo
+Switch" und „Mario Kart 8 Deluxe Nintendo Switch" zu 78 % ähnlich — drei von vier Wörtern sind gleich.
+Deshalb:
+
+- **Inverse Dokumenthäufigkeit** über alle Treffer der Watch: `idf(t) = ln(N / df(t)) + 1`. „nintendo"
+  und „switch" stehen in fast jedem Treffer und identifizieren nichts; „odyssey" und „kart" schon.
+- **Signaturwort:** das seltenste Token eines Titels ist normalerweise der Produktname. Trägt jede Seite
+  ein solches Wort, das die andere überhaupt nicht hat, wird die Ähnlichkeit auf 0,45 gedeckelt — unter
+  die Cluster-Schwelle, egal wie ähnlich der Rest klingt.
+- **Deskriptoren** („cib", „modul", „pal", „ovp", Farben) zählen für die Ähnlichkeit mit, taugen aber nie
+  als Signaturwort. Sonst wären „Zelda Ocarina CIB" und „Zelda Ocarina Modul" zwei verschiedene Spiele.
+- **Plattformkonflikt setzt die Ähnlichkeit auf 0.** Dasselbe Spiel für N64 und für Switch sind
+  verschiedene Produkte mit verschiedenen Preisen, wie ähnlich die Titel auch gelesen werden.
+
+**Abnahme:** Aus 66 realistischen „nintendo"-Titeln entstehen unter anderem Mario Odyssey (9),
+Mario Kart 8 Deluxe (8), Switch-OLED-Konsolen (7), Zelda Ocarina of Time N64 (7), Zelda Breath of the
+Wild (6), N64-Konsolen (4) sowie getrennte Zubehör- und Konvolut-Gruppen. Das steht als Test fest.
+
+**Stabilität und Nutzerkorrektur.** Neue Treffer werden zuerst gegen die Regeln bestätigter Gruppen und
+dann gegen die Zentroide bestehender automatischer Gruppen gematcht (Kosinus ≥ 0,55); erst was nirgends
+passt, gründet eine neue Gruppe. Jede Nutzeraktion — umbenennen, zusammenführen, aufteilen, verschieben,
+als Rauschen markieren — setzt `confirmed_by_user`, und ab da fasst der Automatismus die Gruppe nicht
+mehr an. Eine Korrektur, die beim nächsten Crawl überschrieben wird, wäre schlimmer als keine.
+
+**Qualitätsmaße je Gruppe:** Größe, Kohäsion (mittlere Ähnlichkeit innerhalb der Gruppe),
+Variationskoeffizient des Preises und ein Split-Vorschlag, wenn die Preise zwei klar getrennte Niveaus
+bilden (größte relative Lücke, beide Seiten mindestens drei Angebote, Medianverhältnis ≥ 3).

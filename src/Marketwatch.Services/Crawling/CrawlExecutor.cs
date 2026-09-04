@@ -5,6 +5,7 @@ using Marketwatch.Core.Grouping;
 using Marketwatch.Data;
 using Marketwatch.Data.Entities;
 using Marketwatch.Data.Repositories;
+using Marketwatch.Services.Grouping;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -34,6 +35,7 @@ public sealed class CrawlExecutor(
     IWatchRepository watchRepository,
     IDbContextFactory<MarketwatchDbContext> contextFactory,
     IAdapterHealthMonitor healthMonitor,
+    ListingGroupingService groupingService,
     TimeProvider timeProvider,
     IOptions<MarketwatchOptions> options,
     ILogger<CrawlExecutor> logger)
@@ -162,6 +164,13 @@ public sealed class CrawlExecutor(
         await listingRepository
             .RefreshOutcomesAsync(timeProvider.GetUtcNow(), cancellationToken)
             .ConfigureAwait(false);
+
+        if (created > 0 || updated > 0)
+        {
+            // Grouping runs right after the crawl: every statistic downstream works on groups, so a
+            // listing without a group is invisible to the rest of the application.
+            await groupingService.GroupWatchAsync(watch.Id, cancellationToken).ConfigureAwait(false);
+        }
 
         CrawlRunState state = error is not null
             ? CrawlRunState.Failed

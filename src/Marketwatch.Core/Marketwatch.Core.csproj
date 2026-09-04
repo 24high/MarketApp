@@ -9,4 +9,11 @@
     <RootNamespace>Marketwatch.Core</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Die Extraktionsregeln der Gruppierung sind Daten, keine Logik. Sie liegen als eingebettete
+         Ressource bei und koennen zur Laufzeit durch eine Datei im Anwendungsdatenverzeichnis
+         ersetzt werden. -->
+    <EmbeddedResource Include="Grouping\Rules\default-grouping-rules.json" />
+  </ItemGroup>
+
 </Project>
