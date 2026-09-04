@@ -11,6 +11,9 @@ for rid in "${RIDS[@]}"; do
     --configuration Release \
     --runtime "$rid" \
     --self-contained true \
+    -p:PublishSingleFile=true \
+    -p:IncludeNativeLibrariesForSelfExtract=true \
+    -p:EnableCompressionInSingleFile=true \
     --output "publish/$rid"
 done
 

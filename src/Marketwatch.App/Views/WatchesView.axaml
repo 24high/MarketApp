@@ -6,7 +6,7 @@
              x:Class="Marketwatch.App.Views.WatchesView"
              x:DataType="vm:WatchesViewModel">
 
-  <Grid ColumnDefinitions="320,*">
+  <Grid ColumnDefinitions="280,*">
 
     <!-- Liste der Suchen -->
     <DockPanel Grid.Column="0" Margin="0,0,12,0">
@@ -57,15 +57,14 @@
         <DataTemplate x:DataType="vm:WatchDetailViewModel">
           <DockPanel>
             <StackPanel DockPanel.Dock="Top">
-              <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Text="{Binding Watch.SearchTerm, StringFormat='Gruppen von „{0}“'}" Classes="h1" />
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                  <CheckBox Content="Rauschen zeigen" IsChecked="{Binding ShowNoiseGroups}" />
-                  <Button Content="Anheften" Command="{Binding TogglePinCommand}" />
-                  <Button Content="Rauschen umschalten" Command="{Binding ToggleNoiseCommand}" />
-                  <Button Content="Als Watch übernehmen" Command="{Binding PromoteGroupCommand}" />
-                </StackPanel>
-              </Grid>
+              <TextBlock Text="{Binding Watch.SearchTerm, StringFormat='Gruppen von „{0}“'}" Classes="h1"
+                         TextTrimming="CharacterEllipsis" />
+              <WrapPanel>
+                <CheckBox Content="Rauschen zeigen" IsChecked="{Binding ShowNoiseGroups}" Margin="0,0,12,6" />
+                <Button Content="Anheften" Command="{Binding TogglePinCommand}" Margin="0,0,6,6" />
+                <Button Content="Rauschen umschalten" Command="{Binding ToggleNoiseCommand}" Margin="0,0,6,6" />
+                <Button Content="Als Watch übernehmen" Command="{Binding PromoteGroupCommand}" Margin="0,0,6,6" />
+              </WrapPanel>
               <TextBlock Text="{Binding StatusMessage}" Classes="muted" TextWrapping="Wrap" />
             </StackPanel>
 
@@ -76,22 +75,23 @@
                         SelectedItem="{Binding SelectedGroup}"
                         AutoGenerateColumns="False">
                 <DataGrid.Columns>
-                  <DataGridTextColumn Header="Gruppe" Binding="{Binding Label}" Width="*" />
-                  <DataGridTextColumn Header="n" Binding="{Binding ListingCount}" Width="50" />
-                  <DataGridTextColumn Header="verkauft" Binding="{Binding SoldCount}" Width="70" />
-                  <DataGridTextColumn Header="Sold-Median" Width="110"
+                  <!-- Das Label steht bewusst fest und zuerst: eine Gruppe ohne sichtbaren Namen ist
+                       keine Information. -->
+                  <DataGridTextColumn Header="Gruppe" Binding="{Binding Label}" Width="2*" MinWidth="220" />
+                  <DataGridTextColumn Header="n" Binding="{Binding ListingCount}" Width="44" />
+                  <DataGridTextColumn Header="verk." Binding="{Binding SoldCount}" Width="52" />
+                  <DataGridTextColumn Header="Sold-Median" Width="100"
                                       Binding="{Binding SoldMedianCents, Converter={x:Static conv:AppConverters.Cents}}" />
-                  <DataGridTextColumn Header="Angebotsmedian" Width="120"
+                  <DataGridTextColumn Header="Angebot" Width="90"
                                       Binding="{Binding ActiveMedianCents, Converter={x:Static conv:AppConverters.Cents}}" />
-                  <DataGridTextColumn Header="Q1-Median" Width="100"
+                  <DataGridTextColumn Header="Q1" Width="90"
                                       Binding="{Binding LowerQuartileMedianCents, Converter={x:Static conv:AppConverters.Cents}}" />
-                  <DataGridTextColumn Header="30-Tage-Verkauf" Width="120"
+                  <DataGridTextColumn Header="30 Tage" Width="80"
                                       Binding="{Binding SellThrough30Days, Converter={x:Static conv:AppConverters.Ratio}}" />
-                  <DataGridTextColumn Header="Dauer" Width="90"
+                  <DataGridTextColumn Header="Dauer" Width="80"
                                       Binding="{Binding MedianDaysToSale, Converter={x:Static conv:AppConverters.Days}}" />
-                  <DataGridTextColumn Header="Bester Gewinn" Width="110"
+                  <DataGridTextColumn Header="Gewinn" Width="90"
                                       Binding="{Binding BestOpportunityProfitCents, Converter={x:Static conv:AppConverters.Cents}}" />
-                  <DataGridCheckBoxColumn Header="bestätigt" Binding="{Binding ConfirmedByUser}" Width="80" />
                 </DataGrid.Columns>
               </DataGrid>
 

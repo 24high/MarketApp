@@ -236,3 +236,9 @@ irreführend.
 laufender Crawl jede Minute erneut eingereiht wurde, weil eine Watch erst nach Abschluss als erledigt
 gilt. Zwei parallele Läufe derselben Suche kollidierten auf dem Eindeutigkeitsindex. Jobs sind jetzt
 über (Watch, Marktplatz) eindeutig, bis der Worker sie freigibt.
+
+**Publish-Eigenschaften gehören ins Skript, nicht in die Projektdatei.** `SelfContained` und
+`PublishSingleFile` im csproj erzwingen eine Laufzeitkennung und verschieben damit auch den normalen
+Build nach `bin/Debug/net8.0/<rid>/`. Wer danach den gewohnten Pfad startet, testet stillschweigend
+einen alten Stand — genau das ist hier zweimal passiert. `publish.sh` übergibt die Eigenschaften jetzt
+als Parameter.

@@ -39,7 +39,11 @@ Diese vier hat erst das Starten der Anwendung gezeigt — jeder hat jetzt einen 
 2. **Hintergrunddienste starteten vor der Migration** und begrüßten den Nutzer mit „no such table".
 3. **Derselbe Crawl-Auftrag wurde jede Minute erneut eingereiht**, solange der vorherige noch lief.
    Zwei parallele Läufe kollidierten auf dem Eindeutigkeitsindex. Die Warteschlange lehnt Doppelte ab.
-4. **Gleichnamige Gruppen** („Nintendo Switch" für Spiele und für Konsolen) waren nicht unterscheidbar;
+4. **`SelfContained` in der Projektdatei verschob den Build-Ausgabepfad** nach
+   `bin/Debug/net8.0/linux-x64/`. Beim Testen startete danach stillschweigend eine alte Binärdatei —
+   zwei Runden lang wurden Korrekturen geprüft, die gar nicht liefen. Die Publish-Eigenschaften stehen
+   jetzt in `publish.sh`, nicht im Projekt.
+5. **Gleichnamige Gruppen** („Nintendo Switch" für Spiele und für Konsolen) waren nicht unterscheidbar;
    kollidierende Labels tragen jetzt ihr Preisniveau.
 
 ## Bekannte Schwächen
