@@ -34,6 +34,8 @@ public sealed partial class App : Application
             _uiState = services.GetRequiredService<UiStateService>();
             _uiState.Load();
 
+            UserSettingsService userSettings = services.GetRequiredService<UserSettingsService>();
+
             MainWindowViewModel viewModel = services.GetRequiredService<MainWindowViewModel>();
 
             _mainWindow = new MainWindow { DataContext = viewModel };
@@ -53,15 +55,54 @@ public sealed partial class App : Application
                 }
             };
 
-            desktop.MainWindow = _mainWindow;
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-
             SetUpTrayIcon(desktop);
 
-            _ = viewModel.InitializeAsync(_uiState.State.SelectedPage);
+            if (userSettings.IsSetupCompleted)
+            {
+                desktop.MainWindow = _mainWindow;
+                _mainWindow.Show();
+                _ = viewModel.InitializeAsync(_uiState.State.SelectedPage);
+            }
+            else
+            {
+                // On the very first start the wizard is the main window. The dashboard would otherwise
+                // show margins that depend on a tax mode the user has not chosen yet.
+                ShowSetupWizard(services, desktop, viewModel);
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    /// First start: ask for the tax treatment, the marketplaces and the alert thresholds before the
+    /// application shows any number that depends on them.
+    /// </summary>
+    private void ShowSetupWizard(
+        IServiceProvider services,
+        IClassicDesktopStyleApplicationLifetime desktop,
+        MainWindowViewModel viewModel)
+    {
+        SetupWizardViewModel wizardViewModel = services.GetRequiredService<SetupWizardViewModel>();
+        SetupWizardWindow window = new() { DataContext = wizardViewModel };
+
+        desktop.MainWindow = window;
+
+        wizardViewModel.Completed += (_, _) =>
+        {
+            if (_mainWindow is null)
+            {
+                return;
+            }
+
+            desktop.MainWindow = _mainWindow;
+            _mainWindow.Show();
+            _ = viewModel.InitializeAsync(_uiState?.State.SelectedPage);
+            window.Close();
+        };
+
+        window.Show();
     }
 
     /// <summary>Tray icon with a menu; quitting the application is only possible from here.</summary>

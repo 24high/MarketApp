@@ -85,17 +85,23 @@ public sealed class CrawlSchedulerService(
         {
             foreach (string marketplace in ResolveMarketplaces(watch))
             {
-                await queue
+                bool accepted = await queue
                     .EnqueueAsync(
                         new CrawlWorkItem(watch.Id, marketplace, isCatchUp ? CrawlTrigger.CatchUp : CrawlTrigger.Scheduled),
                         cancellationToken)
                     .ConfigureAwait(false);
 
-                queued++;
+                if (accepted)
+                {
+                    queued++;
+                }
             }
         }
 
-        logger.LogInformation("Queued {Count} crawl jobs for {Watches} watches.", queued, due.Count);
+        if (queued > 0)
+        {
+            logger.LogInformation("Queued {Count} crawl jobs for {Watches} watches.", queued, due.Count);
+        }
     }
 
     /// <summary>Target markets of the watch, restricted to what is actually registered and permitted.</summary>
@@ -105,8 +111,11 @@ public sealed class CrawlSchedulerService(
             ? _availableMarketplaces
             : watch.TargetMarketplaces;
 
+        IList<string> enabled = options.Value.EnabledMarketplaces;
+
         return requested
             .Where(marketplace => _availableMarketplaces.Contains(marketplace, StringComparer.Ordinal))
+            .Where(marketplace => enabled.Count == 0 || enabled.Contains(marketplace, StringComparer.Ordinal))
             .Where(marketplace => options.Value.LegalMode != LegalMode.ApiOnly
                 || adapters.Any(adapter =>
                     string.Equals(adapter.Key, marketplace, StringComparison.Ordinal)

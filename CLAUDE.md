@@ -6,62 +6,57 @@ und Cross-Market-Arbitrage ableitet. Kein Server, keine Cloud, keine Telemetrie.
 
 ## Stack
 - .NET 8 (`net8.0`, C# 12), SDK über `global.json` auf 8.0.423 gepinnt (auf dem Rechner liegt auch 9.x)
-- Avalonia 11.3.13 + CommunityToolkit.Mvvm, compiled bindings (`x:DataType`) durchgängig
+- Avalonia 11.3.13 + CommunityToolkit.Mvvm, compiled bindings durchgängig
 - `Microsoft.Extensions.Hosting` 8, EF Core 8 + SQLite, `Microsoft.Extensions.Http.Resilience` (Polly v8)
-- AngleSharp (HTML-Parsing), LiveCharts 2 (Charts), Serilog (Datei + Konsole)
+- AngleSharp (HTML-Parsing), Serilog (Datei + Konsole)
 - xUnit + FluentAssertions **7.x** (ab 8.0 kommerziell lizenzpflichtig)
 - Paketversionen zentral in `Directory.Packages.props`, Build-Einstellungen in `Directory.Build.props`
 
 ## Struktur
 ```
-src/Marketwatch.Core/       Domäne, Gruppierung, Statistik, Gebühren, Scoring — ohne EF, ohne UI, ohne HTTP
-src/Marketwatch.Data/       EF-Core-DbContext, Entities, Migrationen, Repositories
-src/Marketwatch.Adapters/   Marktplatz-Adapter, HTTP, Parsing
-src/Marketwatch.Services/   BackgroundServices, Scheduler, Pipelines
-src/Marketwatch.App/        Avalonia-Views, ViewModels, DI-Setup
-tests/Marketwatch.Core.Tests/
-tests/Marketwatch.Data.Tests/      Schema, Konverter, Indizes, Seeding gegen echtes SQLite
-tests/Marketwatch.Adapters.Tests/
+src/Marketwatch.Core/       Domäne, Gruppierung, Statistik, Gebühren, Scoring, Arbitrage — ohne EF/UI/HTTP
+src/Marketwatch.Data/       DbContext, Entities, Migrationen, Repositories
+src/Marketwatch.Adapters/   Marktplatz-Adapter, HTTP, Health, Secrets
+src/Marketwatch.Services/   Crawl-Pipeline, Gruppierung, Statistik, Chancen, Arbitrage, Discovery, Queries
+src/Marketwatch.App/        Avalonia-Views, ViewModels, DI, Tray, Assistent
+tests/Marketwatch.Core.Tests/       reine Rechenwege
+tests/Marketwatch.Data.Tests/       Schema, Konverter, Indizes, Seeding gegen echtes SQLite
+tests/Marketwatch.Adapters.Tests/   Parser gegen aufgezeichnete Fixtures
+tests/Marketwatch.Services.Tests/   Pipeline gegen echtes SQLite
+tests/Marketwatch.App.Tests/        ViewModels ohne UI
 ```
 Abhängigkeitsrichtung: `Core ← Data ← Services ← App`, `Core ← Adapters ← Services`.
-`Core` referenziert nichts — durchgesetzt per Test (`ArchitectureTests`), nicht per Absichtserklärung.
+`Core` referenziert nichts — durchgesetzt per Test (`ArchitectureTests`).
 
 ## Befehle
 ```bash
-dotnet build --warnaserror        # Warnungen sind Fehler
-dotnet test                       # muss vor jedem Commit grün sein
-dotnet format                     # formatiert; --verify-no-changes prüft nur
+dotnet build --warnaserror
+dotnet test
+dotnet format                     # --verify-no-changes prüft nur
 dotnet run --project src/Marketwatch.App
-
-# Migrationen (dotnet-ef ist als lokales Tool in .config/dotnet-tools.json gepinnt)
-dotnet tool restore
+./publish.sh linux-x64            # selbstenthaltendes Paket
 dotnet ef migrations add <Name> --project src/Marketwatch.Data --startup-project src/Marketwatch.Data --output-dir Migrations
 ```
-`.claude/hooks/pre-commit-checks.sh` führt vor jedem `git commit` Format, Build und Tests aus und
-blockiert den Commit bei Rot.
+`.claude/hooks/pre-commit-checks.sh` prüft vor jedem `git commit` Format, Build und Tests.
 
-**Achtung beim Starten:** Auf diesem Rechner liegt ein X-Server auf `DISPLAY=:0`; `dotnet run` öffnet
-ein echtes Fenster und läuft weiter, bis es beendet wird. Zum Prüfen im Hintergrund starten, mit
-`xdotool search --name Marketwatch getwindowgeometry %@` verifizieren und den Prozess anschließend
-mit `kill` beenden — sonst bleibt ein Fenster stehen.
+**Achtung beim Starten:** Auf diesem Rechner liegt ein X-Server auf `DISPLAY=:0`. Vor jedem Build die
+laufende Instanz beenden (`pkill -9 -x Marketwatch` — kein `-f`-Muster verwenden, das die eigene
+Shell-Zeile trifft), sonst wird die Binärdatei nicht ersetzt und man testet den alten Stand.
 
 ## Kernkonventionen
-- **Preise immer als `long` in Cent** über den `Money`-Value-Type. Kein `double`/`float` in der Preiskette.
-  In der Datenbank stehen Centspalten plus eine `Currency`-Spalte je Zeile; `Money` entsteht daraus in
-  berechneten Properties. Prozentsätze liegen als Basispunkte (Hundertstelprozent, `int`) in der DB,
-  weil SQLite keinen Decimal-Typ hat und Textspalten jede Sortierung nach Marge zerstören würden.
-- **Statistik immer auf `watch_group`-Ebene**, nie über eine ganze Watch. Eine Watch-Gesamtstatistik
-  darf angezeigt, aber nie als Referenzpreis in eine Margenrechnung eingesetzt werden.
-- Alle Zeitstempel `DateTimeOffset` in UTC; Zeit kommt über `TimeProvider`, damit Auktionsenden und
-  Kaplan-Meier deterministisch testbar sind.
-- Verkaufte und inserierte Preise strikt trennen: Referenz für jede Marge ist der **Sold**-Median.
-- Kein Test kontaktiert einen echten Marktplatz — Adapter-Tests laufen gegen Fixtures unter
-  `tests/Marketwatch.Adapters.Tests/Fixtures/<marketplace>/`.
-- Scraping-Grenzen: kein Login in fremde Konten, keine CAPTCHA-/Bot-Schutz-Umgehung, kein
-  automatisiertes Kaufen oder Bieten. Rate-Limits und Selbstabschaltung bei Blockade sind Pflicht.
+- **Preise immer als `long` in Cent** über den `Money`-Value-Type. Kein `double` in der Preiskette.
+  In der DB Centspalten plus `Currency`-Spalte; Prozentsätze als Basispunkte (`int`).
+- **Zeitstempel als `DateTimeOffset` in UTC**, in der DB über einen Converter als UTC-`DateTime`:
+  SQLite kann `DateTimeOffset` **nicht** vergleichen.
+- **Statistik immer auf `watch_group`-Ebene**, nie über die ganze Watch. Referenz jeder Marge ist der
+  **Sold**-Median derselben Gruppe im selben Zustand.
+- **Ohne Daten keine Aussage:** unter fünf Angeboten keine Statistikzeile, ohne Sold-Daten keine Chance,
+  Sell-Through nie über den Beobachtungshorizont hinaus.
+- **Ein unvollständiger Crawl schließt nichts:** nur ein vollständiger Lauf löst die Verschwundenprüfung
+  aus. Sonst erzeugt eine Sperre eine Welle erfundener Verkäufe.
+- Kein Test kontaktiert einen echten Marktplatz — Adapter-Tests laufen gegen Fixtures.
+- Scraping-Grenzen: kein Login, keine CAPTCHA-Umgehung, kein automatisiertes Bieten.
 - Code, Bezeichner und Kommentare Englisch; Doku, UI-Texte und Commit-Messages Deutsch.
 
 ## Offene Punkte
-Siehe `docs/STATUS.md` (aktueller Stand und bekannte Schwächen), `docs/ENTSCHEIDUNGEN.md`
-(Architekturentscheidungen mit Begründung) und `docs/METHODIK.md` (Formeln zu Gruppierung,
-Zensierung, Ausreißerfilterung, Marge).
+Siehe `docs/STATUS.md`, `docs/ENTSCHEIDUNGEN.md` und `docs/METHODIK.md`.

@@ -1,0 +1,96 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Marketwatch.App.ViewModels"
+        xmlns:conv="using:Marketwatch.App.Converters"
+        xmlns:domain="using:Marketwatch.Core.Domain"
+        x:Class="Marketwatch.App.Views.SetupWizardWindow"
+        x:DataType="vm:SetupWizardViewModel"
+        Title="Marketwatch einrichten"
+        Width="720" Height="560"
+        WindowStartupLocation="CenterScreen">
+
+  <Window.Styles>
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Opacity" Value="0.65" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel Margin="24">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,16,0,0">
+      <TextBlock Text="{Binding StatusMessage}" Classes="muted" VerticalAlignment="Center" />
+      <Button Content="Zurück" Command="{Binding BackCommand}" />
+      <Button Content="Weiter" Command="{Binding NextCommand}" />
+      <Button Content="Fertig" Command="{Binding FinishCommand}" />
+    </StackPanel>
+
+    <Carousel SelectedIndex="{Binding Step}">
+
+      <!-- Schritt 1: Steuermodus -->
+      <StackPanel Spacing="8">
+        <TextBlock Text="Wie versteuerst du deine Verkäufe?" Classes="h1" />
+        <TextBlock Classes="muted"
+                   Text="Diese Frage steht bewusst am Anfang: zwischen Kleinunternehmer und Regelbesteuerung liegen bei einem typischen Geschäft rund 17 Prozentpunkte Marge. Jede Zahl, die die Anwendung später zeigt, hängt daran." />
+        <ComboBox ItemsSource="{Binding TaxationModes}" SelectedItem="{Binding TaxationMode}" Width="320" HorizontalAlignment="Left">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="domain:TaxationMode">
+              <TextBlock Text="{Binding Converter={x:Static conv:AppConverters.TaxationText}}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Text="{Binding TaxationExplanation}" Classes="muted" />
+      </StackPanel>
+
+      <!-- Schritt 2: Marktplätze -->
+      <StackPanel Spacing="8">
+        <TextBlock Text="Welche Marktplätze sollen laufen?" Classes="h1" />
+        <CheckBox Content="Öffentlich erreichbare Seiten lesen (nicht nur offizielle APIs)"
+                  IsChecked="{Binding AllowPublicPages}" />
+        <TextBlock Classes="muted"
+                   Text="robots.txt wird ausgewertet und protokolliert, blockiert aber nicht. Kein Login, keine CAPTCHA-Umgehung, kein automatisiertes Bieten." />
+        <ItemsControl ItemsSource="{Binding Marketplaces}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:AdapterChoice">
+              <Grid ColumnDefinitions="240,*" Margin="0,2">
+                <CheckBox Grid.Column="0" Content="{Binding DisplayName}" IsChecked="{Binding IsEnabled}" />
+                <TextBlock Grid.Column="1" Text="{Binding Hint}" Classes="muted" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- Schritt 3: Zugangsdaten -->
+      <StackPanel Spacing="8">
+        <TextBlock Text="Zugangsdaten" Classes="h1" />
+        <TextBlock Classes="muted"
+                   Text="Schlüssel werden im Schlüsselspeicher des Betriebssystems abgelegt (Windows DPAPI, macOS-Schlüsselbund, libsecret) — niemals in einer Konfigurationsdatei." />
+        <TextBlock Text="Keepa-API-Schlüssel (für Amazon-Referenzpreise, optional)" />
+        <TextBox Text="{Binding KeepaApiKey}" PasswordChar="•" Width="420" HorizontalAlignment="Left" />
+        <CheckBox Content="Discovery aktivieren (sucht auch außerhalb deiner Suchbegriffe)"
+                  IsChecked="{Binding DiscoveryEnabled}" />
+        <TextBlock Classes="muted"
+                   Text="Discovery kostet zusätzliche Anfragen auf Märkten, die drosseln. Später jederzeit umschaltbar." />
+      </StackPanel>
+
+      <!-- Schritt 4: Alarme -->
+      <StackPanel Spacing="8">
+        <TextBlock Text="Wann willst du Bescheid wissen?" Classes="h1" />
+        <CheckBox Content="Desktop-Benachrichtigungen" IsChecked="{Binding DesktopAlerts}" />
+        <Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto" >
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="Mindestmarge in %" VerticalAlignment="Center" />
+          <NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding MinimumMarginPercent}" Minimum="0" Maximum="500" Width="140" HorizontalAlignment="Left" />
+          <TextBlock Grid.Row="1" Grid.Column="0" Text="Mindestgewinn in €" VerticalAlignment="Center" />
+          <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding MinimumProfitEuro}" Minimum="0" Maximum="10000" Width="140" HorizontalAlignment="Left" />
+        </Grid>
+        <TextBlock Text="Discord-Webhook (optional)" />
+        <TextBox Text="{Binding DiscordWebhookUrl}" Width="420" HorizontalAlignment="Left" />
+      </StackPanel>
+    </Carousel>
+  </DockPanel>
+</Window>

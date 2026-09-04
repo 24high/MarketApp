@@ -38,6 +38,7 @@ public interface IMarketwatchQueries
 public sealed class MarketwatchQueries(
     IDbContextFactory<MarketwatchDbContext> contextFactory,
     IAdapterHealthMonitor healthMonitor,
+    IEnumerable<IMarketplaceAdapter> adapters,
     TimeProvider timeProvider) : IMarketwatchQueries
 {
     public async Task<DashboardSummary> GetDashboardAsync(CancellationToken cancellationToken)
@@ -90,7 +91,9 @@ public sealed class MarketwatchQueries(
             open.Count,
             open.Sum(opportunity => opportunity.ExpectedProfitCents),
             findsToday,
-            healthMonitor.GetAllSnapshots(),
+            // Every registered adapter is listed, not only those that already reported something: a
+            // marketplace missing from the list looks the same as one without offers.
+            [.. adapters.Select(adapter => healthMonitor.GetSnapshot(adapter.Key))],
             recentRuns,
             top);
     }

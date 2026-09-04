@@ -1,52 +1,75 @@
 # Status
 
-**Stand:** Meilenstein 1 abgeschlossen (04.09.2026)
-**Einstieg für die nächste Session:** diese Datei + `CLAUDE.md` lesen, dann Meilenstein 2 beginnen.
+**Stand:** Meilensteine 0 bis 12 abgeschlossen (04.09.2026)
+**Einstieg für die nächste Session:** diese Datei + `CLAUDE.md`.
 
-## Erledigt
+## Was läuft
 
-### Meilenstein 0 — Projektgerüst
-- Solution mit sieben Projekten, `git`, `.gitignore`, `.editorconfig` (Stil, Benennung, Nullability als
-  Build-Fehler), `global.json` (SDK 8.0.423), `Directory.Build.props`, `Directory.Packages.props`
-- Avalonia-App startet im dunklen Fluent-Theme, generischer Host mit Serilog und DI der ViewModels
-- Architekturtests: `Core` ohne Infrastruktur, Adapter ohne Persistenz und UI
-- Commit-Hook prüft Format, Build und Tests vor jedem Commit
+Die Anwendung ist vollständig bedienbar und wurde gegen echte Marktplätze betrieben.
 
-### Meilenstein 1 — Datenmodell
-- **Core:** `Money` (Cent-basiert, währungssicher, kaufmännische Rundung), `Currency`, alle
-  Domänen-Enums, `ProductIdentifiers`, `MatchRules`, `GroupCentroid`, `Marketplaces`,
-  `MarketwatchOptions` (Crawling, Scraping, Robots, Statistik, Steuern)
-- **Data:** zehn Entitäten (`watches`, `watch_groups`, `products`, `listings`,
-  `listing_price_history`, `listing_observations`, `price_stats`, `opportunities`, `fee_profiles`,
-  `shipping_tariffs`) mit je einer `IEntityTypeConfiguration`, Migration `InitialCreate`,
-  JSON-Konverter mit Value Comparer, UTC-Konverter für alle Zeitstempel, Enums als Text
-- Indizes wie gefordert: `(Marketplace, ExternalId)` unique, `(WatchGroupId, Condition, LastSeenAt)`,
-  `(ScheduledEndAt)`, dazu Observations-, Opportunity- und Snapshot-Indizes
-- `DatabaseInitializer`: Migration, WAL-Modus, idempotentes Seeding von 6 Gebührenprofilen und
-  13 Versandtarifen; korrigierte Zeilen werden nie überschrieben
-- App legt die Datenbank beim Start unter `<AppData>/Marketwatch/marketwatch.db` an und zeigt den Stand
+| Meilenstein | Ergebnis |
+|---|---|
+| 0 Gerüst | Solution, SDK-Pin, Analyzer als Fehler, Commit-Hook |
+| 1 Datenmodell | 11 Entitäten, Migrationen, `Money`, idempotentes Seeding |
+| 2 Adapter-Fundament | Rate-Limit, Circuit Breaker, robots-Auswertung, Secret Store, Kleinanzeigen + eBay |
+| 3 Crawl-Pipeline | Scheduler, Warteschlange je Markt, Verkaufserkennung, Kaplan-Meier |
+| 4 Gruppierung | Regeldatei, IDF-Gewichtung, Signaturwort, Nutzerkorrekturen geschützt |
+| 5 Statistik | MAD-Filter, getrimmtes Mittel, untere Preisleiter, Tagessnapshots |
+| 6 Gebühren & Marge | drei Steuermodi, vollständige Aufschlüsselung |
+| 7 Chancen | Referenz aus Sold-Median, Score, Alarme über vier Kanäle |
+| 8 Oberfläche | Dashboard, Watches mit Gruppen, geteilte Chancenseite, Tray-Betrieb |
+| 9 Arbitrage | Marktpaar-Matrix, Zustandsabschlag, Produktabgleich über Suchen |
+| 10 Discovery | Sweeps, Preisanomalie, Signalwörter, Preissturz, Feedback |
+| 11 Adapter | Vinted und willhaben live, Amazon über Keepa, zehn begründete Absagen |
+| 12 Verpackung | selbstenthaltendes Paket, Ersteinrichtungs-Assistent, Einstellungen |
 
-**Verifiziert:** `dotnet build --warnaserror` (0/0), `dotnet test` (49 Tests grün: 33 Core, 15 Data,
-1 Adapters), `dotnet format --verify-no-changes` sauber, App gestartet — Datenbank wurde angelegt,
-19 Referenzzeilen geseedet, Fenster zeigt den Datenbankpfad (per `xdotool` geprüft).
+**Zuletzt verifiziert:** 252 Tests grün, `dotnet build --warnaserror` ohne Warnung,
+`dotnet format --verify-no-changes` sauber, veröffentlichtes Linux-Paket (48 MB) gestartet.
 
-## Als Nächstes: Meilenstein 2 — Adapter-Fundament und eBay
-`IMarketplaceAdapter`, `AdapterCapabilities`, `RateLimitPolicy`, Keyed-DI, `IHttpFetcher` mit
-Per-Host-Rate-Limit und Polly-Pipeline, `AdapterHealth` mit Selbstabschaltung, `ISecretStore`
-(DPAPI/Keychain/libsecret), informativer `RobotsStatusProbe`, eBay-HTML-Adapter mit AngleSharp
-inklusive Fixture-Tests.
+**Echter Betrieb:** Kleinanzeigen 125–134 Treffer je Suche, Vinted 96, willhaben 90. Die Gruppierung
+trennt auf echten Daten Plattformen sauber (Ocarina of Time: 3DS ≈ 37 €, N64 ≈ 72–81 €,
+GameCube ≈ 53 €, Manga ≈ 19 €) und hält Zubehör und Konvolute heraus.
 
-## Bekannte Schwächen und offene Punkte
-- **Gebühren- und Versandwerte sind Schätzwerte.** Sie stehen als Startwerte in der Datenbank und sind
-  im Feld `Notes` als solche markiert. Vor dem ersten echten Einkauf müssen sie gegen die aktuellen
-  Preislisten geprüft werden — eine Marge auf geratener Provision ist wertlos.
-- Repositories gibt es noch nicht; sie entstehen in Meilenstein 3 zusammen mit ihren Aufrufern, statt
-  jetzt auf Verdacht Schnittstellen zu definieren.
-- `price_stats` und `opportunities` sind modelliert, aber noch von keinem Rechenweg befüllt.
-- Es gibt noch keinen Adapter: ohne API-Zugänge hängt alles an HTML-Parsing, und ein Layoutwechsel
-  liefert im schlimmsten Fall stumm leere Ergebnisse. Ab Meilenstein 2 müssen die Fixture-Tests deshalb
-  bei Strukturbruch laut fehlschlagen, und der Adapter muss einen unplausiblen Trefferrückgang melden
-  (`ScrapingOptions.ResultDropWarningRatio`).
-- Die Watch-Gesamtstatistik ist im Modell möglich (`price_stats.WatchId`), darf laut Auftrag aber nie
-  als Referenzpreis dienen. Diese Regel steht bisher nur in der Dokumentation und muss in Meilenstein 7
-  im Code erzwungen werden.
+## Im Betrieb gefundene und behobene Fehler
+
+Diese vier hat erst das Starten der Anwendung gezeigt — jeder hat jetzt einen Regressionstest:
+
+1. **SQLite kann `DateTimeOffset` nicht vergleichen.** „Welche Auktionen enden in den nächsten zehn
+   Minuten" scheiterte hart. Zeitstempel werden jetzt als UTC-`DateTime` gespeichert.
+2. **Hintergrunddienste starteten vor der Migration** und begrüßten den Nutzer mit „no such table".
+3. **Derselbe Crawl-Auftrag wurde jede Minute erneut eingereiht**, solange der vorherige noch lief.
+   Zwei parallele Läufe kollidierten auf dem Eindeutigkeitsindex. Die Warteschlange lehnt Doppelte ab.
+4. **Gleichnamige Gruppen** („Nintendo Switch" für Spiele und für Konsolen) waren nicht unterscheidbar;
+   kollidierende Labels tragen jetzt ihr Preisniveau.
+
+## Bekannte Schwächen
+
+- **Ohne Sold-Daten keine Chancen.** Kleinanzeigen, Vinted und willhaben melden keine Verkäufe; ein
+  Verkauf wird dort erst erkannt, wenn ein Inserat verschwindet. Nach dem ersten Crawl steht deshalb
+  noch keine einzige Chance in der Liste — das ist korrekt und kein Fehler. Belastbar wird die
+  Verkaufsseite nach einigen Tagen Beobachtung. Der einzige Markt mit harten Verkaufsdaten wäre eBay,
+  und der blockt.
+- **eBay antwortet mit HTTP 403.** Der Parser existiert und ist gegen die dokumentierte Struktur
+  getestet, die Fixtures sind aber **nachgebildet, nicht aufgezeichnet**. Solange die Sperre besteht,
+  meldet sich der Adapter als blockiert.
+- **Gebühren- und Versandwerte sind Schätzwerte** und im Feld `Notes` als solche markiert. Vor dem
+  ersten echten Einkauf gegen die aktuellen Preislisten prüfen.
+- **Die Gruppierung trennt gelegentlich zu fein.** Auf echten Daten entstanden zwei N64-Gruppen für
+  dasselbe Spiel. Das Zusammenführen per Klick ist dafür da und wirkt dauerhaft; automatisch weiter zu
+  verschmelzen würde Produkte vermengen, was teurer ist.
+- **Auktions-Nachlauf ungetestet im Betrieb.** Die Logik ist unit-getestet, aber ohne einen Markt mit
+  Auktionen (eBay, Hood) lief sie noch nie gegen echte Daten.
+- **Keine Charts.** LiveCharts ist als Paket vorgesehen, die Gruppenansicht zeigt bisher Zahlen statt
+  Histogramm, Boxplot und Zeitreihe. Die Daten dafür liefert `GetGroupChartsAsync` bereits.
+- **Discovery ist ungetestet im Betrieb**, weil standardmäßig abgeschaltet.
+- **Kein Umkreisfilter.** Standort und Postleitzahl werden erfasst, eine Umkreissuche für Abholung gibt
+  es noch nicht.
+
+## Nächste sinnvolle Schritte
+
+1. Ein paar Tage beobachten lassen, damit Verschwundenmeldungen und damit Verkaufsdaten entstehen.
+2. Gebührenprofile gegen die aktuellen Preislisten prüfen und korrigieren.
+3. Charts in der Gruppenansicht ergänzen (Daten liegen bereit).
+4. Umkreisfilter für Kleinanzeigen und willhaben.
+5. Bei eBay-Zugangsdaten: Browse-API-Backend hinter denselben Adapter hängen — dann gibt es harte
+   Verkaufsdaten und die Chancenliste füllt sich sofort.

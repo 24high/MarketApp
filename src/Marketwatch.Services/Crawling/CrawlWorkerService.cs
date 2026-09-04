@@ -65,6 +65,7 @@ public sealed class CrawlWorkerService(
                 }
                 finally
                 {
+                    queue.Release(item);
                     concurrency.Release();
                 }
             }

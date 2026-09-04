@@ -13,6 +13,12 @@ public sealed class MarketwatchOptions
     /// <summary>Controls whether adapters without an official API may run at all.</summary>
     public LegalMode LegalMode { get; set; } = LegalMode.ApiPlusPublic;
 
+    /// <summary>
+    /// Marketplaces the user switched on during setup. Empty means "everything that is registered" —
+    /// a marketplace that was deliberately switched off must never be crawled behind the user's back.
+    /// </summary>
+    public IList<string> EnabledMarketplaces { get; set; } = [];
+
     public CrawlingOptions Crawling { get; set; } = new();
 
     public ScrapingOptions Scraping { get; set; } = new();

@@ -10,6 +10,7 @@ using Marketwatch.Services.DependencyInjection;
 using Marketwatch.Services.Infrastructure;
 using Marketwatch.Services.Notifications;
 using Marketwatch.Services.Queries;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
@@ -103,6 +104,10 @@ internal static class Program
                 retainedFileCountLimit: 14,
                 shared: true));
 
+        // The user's own settings layer on top of the shipped defaults and are watched for changes, so
+        // a changed setting takes effect without a restart.
+        builder.Configuration.AddJsonFile(UserSettingsService.FilePath, optional: true, reloadOnChange: true);
+
         builder.Services.Configure<MarketwatchOptions>(
             builder.Configuration.GetSection(MarketwatchOptions.SectionName));
 
@@ -117,6 +122,7 @@ internal static class Program
         builder.Services.AddSingleton<IMarketwatchQueries, MarketwatchQueries>();
 
         builder.Services.AddSingleton<UiStateService>();
+        builder.Services.AddSingleton<UserSettingsService>();
         builder.Services.AddSingleton<INotificationSink, DesktopNotificationSink>();
 
         RegisterViewModels(builder.Services);
@@ -140,6 +146,7 @@ internal static class Program
         services.AddSingleton<IPageViewModel>(provider => provider.GetRequiredService<ArbitrageViewModel>());
         services.AddSingleton<IPageViewModel>(provider => provider.GetRequiredService<SettingsViewModel>());
 
+        services.AddSingleton<SetupWizardViewModel>();
         services.AddSingleton<MainWindowViewModel>();
     }
 }

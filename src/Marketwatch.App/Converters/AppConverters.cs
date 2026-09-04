@@ -59,4 +59,12 @@ public static class AppConverters
     });
 
     public static FuncValueConverter<bool, bool> Invert { get; } = new(value => !value);
+
+    /// <summary>Tax modes in the wording the user knows them by, not as enum names.</summary>
+    public static FuncValueConverter<Core.Domain.TaxationMode, string> TaxationText { get; } = new(value => value switch
+    {
+        Core.Domain.TaxationMode.SmallBusiness => "Kleinunternehmer (§ 19 UStG)",
+        Core.Domain.TaxationMode.Standard => "Regelbesteuerung",
+        _ => "Differenzbesteuerung (§ 25a UStG)",
+    });
 }

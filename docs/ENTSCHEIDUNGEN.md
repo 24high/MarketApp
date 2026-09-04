@@ -215,3 +215,24 @@ ausgewiesene Preis, und für den Marktvergleich zählt der Effektivpreis.
 dieselbe DI-Registrierung, dieselbe Testinfrastruktur und dieselben Fixtures anfassen, wären das vier
 Agenten mit Konflikten in denselben drei Dateien; sequenziell war es schneller und die Adapter sind
 klein.
+
+## Meilenstein 12
+
+**Selbstenthaltende Veröffentlichung ohne Trimming.** `publish.sh` erzeugt je Plattform ein Paket mit
+eingebetteter Laufzeit (Linux-x64 rund 48 MB, eine ausführbare Datei). Trimming ist bewusst aus: EF Core
+und `System.Text.Json` arbeiten hier über Reflexion, ein getrimmtes Paket würde erst zur Laufzeit und
+nur an einzelnen Stellen brechen.
+
+**Eigene Einstellungen als zweite Konfigurationsschicht.** `appsettings.user.json` im
+Anwendungsdatenverzeichnis liegt über der ausgelieferten `appsettings.json` und wird auf Änderungen
+überwacht — eine geänderte Einstellung wirkt ohne Neustart. Zugangsdaten stehen dort nie.
+
+**Der Assistent ist beim ersten Start das Hauptfenster.** Zuerst gezeigt wird die Frage nach dem
+Steuermodus: zwischen Kleinunternehmer und Regelbesteuerung liegen bei einem typischen Geschäft rund
+17 Prozentpunkte Marge. Ein Dashboard, das Zahlen zeigt, bevor diese Frage beantwortet ist, wäre
+irreführend.
+
+**Warteschlange lehnt doppelte Aufträge ab.** Der erste echte Dauerbetrieb hat gezeigt, dass ein
+laufender Crawl jede Minute erneut eingereiht wurde, weil eine Watch erst nach Abschluss als erledigt
+gilt. Zwei parallele Läufe derselben Suche kollidierten auf dem Eindeutigkeitsindex. Jobs sind jetzt
+über (Watch, Marktplatz) eindeutig, bis der Worker sie freigibt.

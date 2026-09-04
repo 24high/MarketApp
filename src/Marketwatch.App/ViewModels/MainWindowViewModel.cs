@@ -25,7 +25,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     private IPageViewModel? _currentPage;
 
     [ObservableProperty]
-    private string _statusText = "Wird gestartet …";
+    private string _statusText = "Bereit";
 
     [ObservableProperty]
     private string _healthText = string.Empty;
@@ -54,6 +54,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         CurrentPage = Pages.FirstOrDefault();
         DatabasePath = startupSummary.DatabasePath;
+
+        // The status bar must never sit on its placeholder text; it is the only place a blocked adapter
+        // is visible while the user looks at something else.
+        UpdateStatus();
         Version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
     }
 

@@ -68,7 +68,7 @@ public sealed record GroupingOptions
     public double ClusterThreshold { get; init; } = 0.55;
 
     /// <summary>Minimum similarity for two whole clusters to be merged in the second pass.</summary>
-    public double MergeThreshold { get; init; } = 0.62;
+    public double MergeThreshold { get; init; } = 0.57;
 
     /// <summary>Below this cohesion the group label is marked as uncertain instead of asserted.</summary>
     public double UncertainLabelCohesion { get; init; } = 0.45;
