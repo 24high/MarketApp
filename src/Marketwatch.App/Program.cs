@@ -1,6 +1,9 @@
 using System.Globalization;
 using Avalonia;
 using Marketwatch.App.ViewModels;
+using Marketwatch.Core.Configuration;
+using Marketwatch.Data.DependencyInjection;
+using Marketwatch.Data.Seeding;
 using Marketwatch.Services.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -12,8 +15,8 @@ namespace Marketwatch.App;
 internal static class Program
 {
     /// <summary>
-    /// Entry point. The generic host owns configuration, logging and (from milestone 3 on) the
-    /// background crawl services; Avalonia only renders on top of it.
+    /// Entry point. The generic host owns configuration, logging, the database and (from milestone 3 on)
+    /// the background crawl services; Avalonia only renders on top of it.
     /// </summary>
     [STAThread]
     public static int Main(string[] args)
@@ -26,7 +29,13 @@ internal static class Program
 
         try
         {
+            PrepareDatabase(host.Services);
             return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        }
+        catch (Exception exception)
+        {
+            Log.Fatal(exception, "Marketwatch could not start.");
+            return 1;
         }
         finally
         {
@@ -41,6 +50,31 @@ internal static class Program
             .UsePlatformDetect()
             .WithInterFont()
             .LogToTrace();
+
+    /// <summary>
+    /// Applies migrations and reference data before the first window opens. Starting the UI on a
+    /// database of unknown schema would only move the failure to a later, less obvious place.
+    /// </summary>
+    private static void PrepareDatabase(IServiceProvider services)
+    {
+        DatabaseInitializer initializer = services.GetRequiredService<DatabaseInitializer>();
+        initializer.InitializeAsync().GetAwaiter().GetResult();
+
+        StartupSummaryProvider summaryProvider = services.GetRequiredService<StartupSummaryProvider>();
+        StartupSummary summary = summaryProvider
+            .LoadAsync(AppPaths.DatabaseFilePath)
+            .GetAwaiter()
+            .GetResult();
+
+        services.GetRequiredService<StartupSummaryHolder>().Summary = summary;
+
+        Log.Information(
+            "Database {Path}: {Watches} watches, {Listings} listings, {Profiles} fee profiles.",
+            summary.DatabasePath,
+            summary.WatchCount,
+            summary.ListingCount,
+            summary.FeeProfileCount);
+    }
 
     private static IHost CreateHost(string[] args)
     {
@@ -64,8 +98,25 @@ internal static class Program
                 retainedFileCountLimit: 14,
                 shared: true));
 
-        builder.Services.AddSingleton<MainWindowViewModel>();
+        builder.Services.Configure<MarketwatchOptions>(
+            builder.Configuration.GetSection(MarketwatchOptions.SectionName));
+
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddMarketwatchData(AppPaths.DatabaseFilePath);
+        builder.Services.AddSingleton<StartupSummaryProvider>();
+        builder.Services.AddSingleton<StartupSummaryHolder>();
+        builder.Services.AddTransient(provider =>
+            new MainWindowViewModel(provider.GetRequiredService<StartupSummaryHolder>().Summary));
 
         return builder.Build();
     }
+}
+
+/// <summary>
+/// Carries the startup summary from the initialization step to the view models. A mutable holder rather
+/// than a factory registration, because the summary only exists once migrations have run.
+/// </summary>
+internal sealed class StartupSummaryHolder
+{
+    public StartupSummary Summary { get; set; } = StartupSummary.Empty;
 }

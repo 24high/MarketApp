@@ -127,3 +127,12 @@ dotnet_diagnostic.CA1062.severity = none
 [tests/**/*.cs]
 dotnet_diagnostic.CA1861.severity = none
 dotnet_diagnostic.CA1852.severity = none
+
+# EF-Core-Migrationen sind generierter Code. Sie werden weder umformatiert noch an die Stilregeln
+# angepasst, weil der Generator sie bei jeder neuen Migration erneut in seinem eigenen Stil schreibt.
+[**/Migrations/*.cs]
+generated_code = true
+dotnet_diagnostic.IDE0161.severity = none
+dotnet_diagnostic.IDE0055.severity = none
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.CA1062.severity = none

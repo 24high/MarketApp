@@ -20,6 +20,7 @@ src/Marketwatch.Adapters/   Marktplatz-Adapter, HTTP, Parsing
 src/Marketwatch.Services/   BackgroundServices, Scheduler, Pipelines
 src/Marketwatch.App/        Avalonia-Views, ViewModels, DI-Setup
 tests/Marketwatch.Core.Tests/
+tests/Marketwatch.Data.Tests/      Schema, Konverter, Indizes, Seeding gegen echtes SQLite
 tests/Marketwatch.Adapters.Tests/
 ```
 Abhängigkeitsrichtung: `Core ← Data ← Services ← App`, `Core ← Adapters ← Services`.
@@ -31,6 +32,10 @@ dotnet build --warnaserror        # Warnungen sind Fehler
 dotnet test                       # muss vor jedem Commit grün sein
 dotnet format                     # formatiert; --verify-no-changes prüft nur
 dotnet run --project src/Marketwatch.App
+
+# Migrationen (dotnet-ef ist als lokales Tool in .config/dotnet-tools.json gepinnt)
+dotnet tool restore
+dotnet ef migrations add <Name> --project src/Marketwatch.Data --startup-project src/Marketwatch.Data --output-dir Migrations
 ```
 `.claude/hooks/pre-commit-checks.sh` führt vor jedem `git commit` Format, Build und Tests aus und
 blockiert den Commit bei Rot.
@@ -42,6 +47,9 @@ mit `kill` beenden — sonst bleibt ein Fenster stehen.
 
 ## Kernkonventionen
 - **Preise immer als `long` in Cent** über den `Money`-Value-Type. Kein `double`/`float` in der Preiskette.
+  In der Datenbank stehen Centspalten plus eine `Currency`-Spalte je Zeile; `Money` entsteht daraus in
+  berechneten Properties. Prozentsätze liegen als Basispunkte (Hundertstelprozent, `int`) in der DB,
+  weil SQLite keinen Decimal-Typ hat und Textspalten jede Sortierung nach Marge zerstören würden.
 - **Statistik immer auf `watch_group`-Ebene**, nie über eine ganze Watch. Eine Watch-Gesamtstatistik
   darf angezeigt, aber nie als Referenzpreis in eine Margenrechnung eingesetzt werden.
 - Alle Zeitstempel `DateTimeOffset` in UTC; Zeit kommt über `TimeProvider`, damit Auktionsenden und

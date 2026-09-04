@@ -59,3 +59,46 @@ keine sperrende Wirkung. Unabhängig davon bleiben konservative Rate-Limits, Bac
 abschaltung bei Blockade verbindlich — sonst liefert die App bei Drosselung stumm unvollständige
 Stichproben, was jede Statistik verzerrt. Nicht umgesetzt werden Login-Scraping, CAPTCHA- oder
 Bot-Schutz-Umgehung und automatisiertes Kaufen oder Bieten (§12 des Auftrags).
+
+## Meilenstein 1
+
+**Geldbeträge als Centspalte plus Währungsspalte statt als Value Converter.** Der Auftrag sieht einen
+EF-Core-Value-Converter für `Money` vor. Ein Converter bildet aber genau eine Spalte ab und kann die
+Währung nicht mitführen; EF-8-Complex-Types könnten es, sind aber nicht nullable, und Versandkosten sind
+regelmäßig unbekannt. Umgesetzt ist deshalb: `<Feld>Cents` als `long` (nullable, wo der Wert fehlen
+kann) plus eine `Currency`-Spalte je Zeile, und `Money` als berechnete Property auf der Entität. Damit
+bleibt die gesamte Fachlogik auf `Money` und trotzdem numerisch sortier- und aggregierbar. Value
+Converter werden weiterhin verwendet, wo sie passen: Enums als Text, JSON-Spalten, UTC-Zeitstempel.
+
+**Prozentsätze als Basispunkte.** SQLite kennt keinen Decimal-Typ; EF speichert `decimal` als Text,
+wodurch jede Abfrage der Art „Marge über 30 %" falsch sortiert. Provisionen, Zahlungsgebühren,
+Retourenquote, Umsatzsteuer, Marge und ROI liegen deshalb als `int` in Hundertstelprozent vor
+(1100 = 11,00 %) und werden im Code exakt in `decimal` zurückgerechnet.
+
+**Domänenmodell schlank statt doppelt.** Die Entitäten liegen wie vorgegeben in `Marketwatch.Data`.
+`Marketwatch.Core` bekommt keine gespiegelte zweite Entitätenwelt, sondern die Wertobjekte
+(`Money`, `MatchRules`, `GroupCentroid`, `ProductIdentifiers`), die Enums und ab Meilenstein 3 schmale
+Eingaberecords für die Rechenwege. Eine vollständige Doppelung würde bei einer Einzelplatzanwendung nur
+Mapping-Code erzeugen, ohne die Testbarkeit zu erhöhen, die schon durch die reinen Funktionen gegeben ist.
+
+**Drittes Testprojekt `tests/Marketwatch.Data.Tests`.** Der Auftrag nennt zwei Testprojekte. Migration,
+Value Converter, Indizes und Seeding lassen sich aber weder in `Core.Tests` (dürfte EF nicht kennen)
+noch in `Adapters.Tests` sinnvoll prüfen. Die Tests laufen gegen eine echte SQLite-Datei im Temp-
+Verzeichnis, nicht gegen den In-Memory-Provider, weil genau das Provider-Verhalten geprüft werden soll.
+
+**`IDbContextFactory` statt Scoped-DbContext.** Hintergrunddienste und UI brauchen jeweils eigene,
+kurzlebige Kontexte; ein geteilter Kontext wäre bei nebenläufigen Crawls ein Datenrennen mit Ansage.
+SQLite läuft im WAL-Modus, damit die Oberfläche lesen kann, während die Worker schreiben.
+
+**Seed-Daten sind Voreinstellungen, keine Tarife.** Gebührenprofile und Versandtarife werden mit
+plausiblen Werten angelegt und im Feld `Notes` als Schätzwert markiert. Das Seeding ist idempotent und
+additiv: bestehende Zeilen werden nie überschrieben, `IsUserModified` schützt korrigierte Sätze
+zusätzlich. Eine Marge, die auf einem geratenen Provisionssatz beruht, ist wertlos — die Werte müssen
+vor dem ersten echten Einkauf gegen die aktuellen Preislisten geprüft werden.
+
+**`dotnet-ef` als lokales Tool.** In `.config/dotnet-tools.json` auf 8.0.30 gepinnt, damit Migrationen
+reproduzierbar mit derselben EF-Version erzeugt werden wie die Laufzeit sie anwendet.
+
+**Migrationen von den Stilregeln ausgenommen.** Generierter Code wird in `.editorconfig` als
+`generated_code = true` markiert; sonst müsste jede neue Migration von Hand an Formatierungs- und
+Analyzer-Regeln angepasst werden, die der Generator beim nächsten Mal wieder ignoriert.
