@@ -33,6 +33,8 @@ public class MarketwatchDbContext(DbContextOptions<MarketwatchDbContext> options
 
     public DbSet<CrawlRun> CrawlRuns => Set<CrawlRun>();
 
+    public DbSet<GroupLink> GroupLinks => Set<GroupLink>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         ArgumentNullException.ThrowIfNull(configurationBuilder);

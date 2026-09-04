@@ -142,3 +142,36 @@ public sealed record GroupChartData(
 {
     public static GroupChartData Empty { get; } = new([], [], [], []);
 }
+
+/// <summary>One buy/sell pair for one product group, as the arbitrage table shows it.</summary>
+public sealed record ArbitrageRowView(
+    long GroupId,
+    string GroupLabel,
+    string BuyMarketplace,
+    string SellMarketplace,
+    long BuyCents,
+    long SellCents,
+    long ProfitCents,
+    decimal MarginPercent,
+    decimal RoiPercent,
+    double? ExpectedDaysToSell,
+    int SampleSize,
+    decimal ConditionDiscountPercent,
+    double? ProfitPerCapitalPerDay,
+    string CalculationJson);
+
+/// <summary>One cell of the market-pair heatmap: the best margin found for this direction.</summary>
+public sealed record ArbitrageHeatCell(
+    string BuyMarketplace,
+    string SellMarketplace,
+    decimal BestMarginPercent,
+    long BestProfitCents,
+    int PairCount);
+
+public sealed record ArbitrageOverview(
+    IReadOnlyList<string> Marketplaces,
+    IReadOnlyList<ArbitrageHeatCell> Cells,
+    IReadOnlyList<ArbitrageRowView> Rows)
+{
+    public static ArbitrageOverview Empty { get; } = new([], [], []);
+}

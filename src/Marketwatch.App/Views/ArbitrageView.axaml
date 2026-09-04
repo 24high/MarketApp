@@ -1,10 +1,113 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Marketwatch.App.ViewModels"
+             xmlns:conv="using:Marketwatch.App.Converters"
+             xmlns:q="using:Marketwatch.Services.Queries"
+             xmlns:views="using:Marketwatch.App.Views"
              x:Class="Marketwatch.App.Views.ArbitrageView"
              x:DataType="vm:ArbitrageViewModel">
-  <StackPanel>
-    <TextBlock Text="Arbitrage" Classes="h1" />
-    <TextBlock Text="{Binding StatusMessage}" Classes="muted" />
-  </StackPanel>
+
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top">
+      <Grid ColumnDefinitions="Auto,*">
+        <TextBlock Grid.Column="0" Text="Arbitrage" Classes="h1" />
+        <Button Grid.Column="1" Content="Neu berechnen" HorizontalAlignment="Right" Command="{Binding RefreshCommand}" />
+      </Grid>
+
+      <TextBlock Classes="muted" TextWrapping="Wrap"
+                 Text="Eingekauft wird zum Median des günstigsten Viertels der aktiven Angebote, verkauft zum Sold-Median des Zielmarkts. Die Gebühren sind immer die des Verkaufsmarkts." />
+
+      <Border Classes="card">
+        <WrapPanel>
+          <StackPanel Margin="0,0,16,0">
+            <TextBlock Text="Mindestmarge %" Classes="muted" />
+            <NumericUpDown Value="{Binding MinimumMarginPercent}" Minimum="0" Maximum="500" Width="110" />
+          </StackPanel>
+          <StackPanel Margin="0,0,16,0">
+            <TextBlock Text="Mindest-n" Classes="muted" />
+            <NumericUpDown Value="{Binding MinimumSampleSize}" Minimum="0" Maximum="500" Width="110" />
+          </StackPanel>
+          <CheckBox Content="Nach Gewinn je gebundenem Euro und Tag sortieren"
+                    IsChecked="{Binding SortByCapitalTurnover}" VerticalAlignment="Bottom" />
+        </WrapPanel>
+      </Border>
+
+      <TextBlock Text="Marktpaare" Classes="h2" />
+      <ItemsControl ItemsSource="{Binding Heatmap}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="q:ArbitrageHeatCell">
+            <Border Margin="0,0,6,6" Padding="10" CornerRadius="4"
+                    Background="{Binding BestMarginPercent, Converter={x:Static views:ArbitrageView.MarginHeat}}">
+              <StackPanel>
+                <TextBlock FontSize="12">
+                  <TextBlock.Text>
+                    <MultiBinding StringFormat="{}{0} → {1}">
+                      <Binding Path="BuyMarketplace" />
+                      <Binding Path="SellMarketplace" />
+                    </MultiBinding>
+                  </TextBlock.Text>
+                </TextBlock>
+                <TextBlock Text="{Binding BestMarginPercent, Converter={x:Static conv:AppConverters.Percent}}"
+                           FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding PairCount, StringFormat='{}{0} Produkte'}" Classes="muted" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Expander Header="Produktabgleich bestätigen" IsExpanded="False" Margin="0,8"
+                IsVisible="{Binding Proposals.Count}">
+        <StackPanel>
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Diese Gruppen aus verschiedenen Suchen könnten dasselbe Produkt sein. Bestätigen führt ihre Statistiken zusammen — eine falsche Bestätigung erzeugt einen falschen Referenzpreis." />
+          <DataGrid ItemsSource="{Binding Proposals}" SelectedItem="{Binding SelectedProposal}"
+                    Height="140" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Gruppe A" Binding="{Binding GroupALabel}" Width="*" />
+              <DataGridTextColumn Header="aus Suche" Binding="{Binding WatchATerm}" Width="140" />
+              <DataGridTextColumn Header="Gruppe B" Binding="{Binding GroupBLabel}" Width="*" />
+              <DataGridTextColumn Header="aus Suche" Binding="{Binding WatchBTerm}" Width="140" />
+              <DataGridTextColumn Header="Konfidenz" Width="90"
+                                  Binding="{Binding Confidence, StringFormat='{}{0:P0}'}" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6">
+            <Button Content="Dasselbe Produkt" Command="{Binding ConfirmMatchCommand}" />
+            <Button Content="Verschieden" Command="{Binding RejectMatchCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Expander>
+
+      <TextBlock Text="{Binding StatusMessage}" Classes="muted" Margin="0,8" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" AutoGenerateColumns="False">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Produktgruppe" Binding="{Binding GroupLabel}" Width="*" />
+        <DataGridTextColumn Header="Kaufen auf" Binding="{Binding BuyMarketplace}" Width="120" />
+        <DataGridTextColumn Header="Verkaufen auf" Binding="{Binding SellMarketplace}" Width="120" />
+        <DataGridTextColumn Header="Einkauf" Width="90"
+                            Binding="{Binding BuyCents, Converter={x:Static conv:AppConverters.Cents}}" />
+        <DataGridTextColumn Header="Verkauf" Width="90"
+                            Binding="{Binding SellCents, Converter={x:Static conv:AppConverters.Cents}}" />
+        <DataGridTextColumn Header="Gewinn" Width="90"
+                            Binding="{Binding ProfitCents, Converter={x:Static conv:AppConverters.Cents}}" />
+        <DataGridTextColumn Header="Marge" Width="80"
+                            Binding="{Binding MarginPercent, Converter={x:Static conv:AppConverters.Percent}}" />
+        <DataGridTextColumn Header="ROI" Width="80"
+                            Binding="{Binding RoiPercent, Converter={x:Static conv:AppConverters.Percent}}" />
+        <DataGridTextColumn Header="Verkaufsdauer" Width="110"
+                            Binding="{Binding ExpectedDaysToSell, Converter={x:Static conv:AppConverters.Days}}" />
+        <DataGridTextColumn Header="Zustandsabschlag" Width="130"
+                            Binding="{Binding ConditionDiscountPercent, Converter={x:Static conv:AppConverters.Percent}}" />
+        <DataGridTextColumn Header="n" Binding="{Binding SampleSize}" Width="50" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
 </UserControl>

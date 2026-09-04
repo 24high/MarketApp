@@ -1,6 +1,8 @@
 using Marketwatch.Core.Grouping;
+using Marketwatch.Services.Arbitrage;
 using Marketwatch.Services.Crawling;
 using Marketwatch.Services.Grouping;
+using Marketwatch.Services.Matching;
 using Marketwatch.Services.Notifications;
 using Marketwatch.Services.Opportunities;
 using Marketwatch.Services.Pricing;
@@ -25,6 +27,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<PriceStatisticsService>();
         services.AddSingleton<FeeProfileProvider>();
         services.AddSingleton<OpportunityEvaluationService>();
+        services.AddSingleton<ArbitrageService>();
+        services.AddSingleton<ProductMatchingService>();
 
         services.AddSingleton<NotificationDispatcher>();
         services.AddSingleton<INotificationSink, DiscordNotificationSink>();

@@ -278,3 +278,38 @@ Anzunehmen, der Käufer zahle ihn, lässt jede Marge besser aussehen, als sie is
 **Alarme** greifen pro Watch mit eigener Marge- und Gewinnschwelle; Kanäle sind Desktop, E-Mail,
 Telegram und Discord. Ein fehlschlagender Kanal wird protokolliert und übersprungen — ein Alarm, der
 Telegram nicht erreicht, muss trotzdem auf dem Desktop ankommen.
+
+## Cross-Market-Arbitrage (Meilenstein 9)
+
+**Für jedes Produkt eine Matrix aller Marktpaare.** Je Marktplatz und Zustand entsteht eine Momentaufnahme:
+
+- **Einkaufsseite:** Median des günstigsten Viertels der *aktiven* Angebote. Der Gesamtmedian würde einen
+  Einkauf beschreiben, den niemand tätigt.
+- **Verkaufsseite:** Sold-Median des Zielmarkts. Ohne Verkaufsdaten entsteht dort keine Zeile.
+- **Gebühren:** immer die des Marktes, auf dem verkauft wird.
+
+**Zustands-Arbitrage.** Gepaart werden nur gleiche oder benachbarte Zustandsstufen. Bei einem Schritt
+Abstand wird der Verkaufspreis um 20 % (konfigurierbar) reduziert — wer auf Kleinanzeigen „gebraucht"
+kauft und gegen eine „wie neu"-Referenz rechnet, unterstellt sonst, dass sich der Artikel von selbst
+aufwertet. Zwei Stufen Abstand werden gar nicht erst gepaart. Ein unbekannter Zustand zählt als ein
+Schritt Unsicherheit.
+
+**Kauf und Verkauf auf demselben Markt** sind ausdrücklich enthalten: ein Angebot unter dem Sold-Median
+seines eigenen Marktplatzes ist ein reales Geschäft.
+
+**Sortierung nach Kapitalumschlag.** Neben Gewinn und Marge steht `Gewinn / Einkauf / Median-Verkaufsdauer`
+zur Verfügung — Gewinn je gebundenem Euro und Tag. Wenn Kapital und nicht Gelegenheit die knappe
+Ressource ist, ist das die entscheidende Kennzahl: 40 % in sechs Monaten verlieren gegen 15 % in zwei Wochen.
+
+**Produktabgleich über Suchen hinweg.** Gruppen leben je Watch; dasselbe Produkt kann über zwei
+verschiedene Suchen beobachtet werden. Der Matcher vergleicht die Zentroide (Kosinus) und prüft die
+Preisniveaus (höchstens Faktor 3 auseinander):
+
+| Konfidenz | Verhalten |
+|---|---|
+| ≥ 0,85 | automatisch verknüpft, Statistiken werden zusammengeführt |
+| 0,60 – 0,85 | dem Nutzer zur Bestätigung vorgelegt |
+| < 0,60 | verworfen |
+
+Die Asymmetrie ist Absicht: eine übersehene Verknüpfung kostet eine Arbitrage-Zeile, eine falsche führt
+zwei Produkte zu einem Referenzpreis zusammen und macht jede darauf gebaute Marge zur Fiktion.

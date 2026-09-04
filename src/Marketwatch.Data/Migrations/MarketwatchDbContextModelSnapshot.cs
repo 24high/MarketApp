@@ -153,6 +153,44 @@ namespace Marketwatch.Data.Migrations
                     b.ToTable("fee_profiles", (string)null);
                 });
 
+            modelBuilder.Entity("Marketwatch.Data.Entities.GroupLink", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("Confidence")
+                        .HasColumnType("REAL");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("GroupAId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("GroupBId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupBId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("GroupAId", "GroupBId")
+                        .IsUnique();
+
+                    b.ToTable("group_links", (string)null);
+                });
+
             modelBuilder.Entity("Marketwatch.Data.Entities.Listing", b =>
                 {
                     b.Property<long>("Id")
@@ -868,6 +906,25 @@ namespace Marketwatch.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Watch");
+                });
+
+            modelBuilder.Entity("Marketwatch.Data.Entities.GroupLink", b =>
+                {
+                    b.HasOne("Marketwatch.Data.Entities.WatchGroup", "GroupA")
+                        .WithMany()
+                        .HasForeignKey("GroupAId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Marketwatch.Data.Entities.WatchGroup", "GroupB")
+                        .WithMany()
+                        .HasForeignKey("GroupBId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GroupA");
+
+                    b.Navigation("GroupB");
                 });
 
             modelBuilder.Entity("Marketwatch.Data.Entities.Listing", b =>
