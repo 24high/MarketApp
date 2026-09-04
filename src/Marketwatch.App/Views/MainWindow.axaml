@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Marketwatch.App.ViewModels"
+        x:Class="Marketwatch.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Width="1280" Height="800"
+        MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+
+  <Grid RowDefinitions="*,Auto">
+    <StackPanel Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+      <TextBlock Text="{Binding Title}" FontSize="32" FontWeight="SemiBold" HorizontalAlignment="Center" />
+      <TextBlock Text="{Binding StatusText}" Opacity="0.7" HorizontalAlignment="Center" />
+    </StackPanel>
+
+    <Border Grid.Row="1" Padding="12,6" Background="#22FFFFFF">
+      <TextBlock Text="{Binding Version, StringFormat='Version {0}'}" FontSize="12" Opacity="0.6" />
+    </Border>
+  </Grid>
+
+</Window>

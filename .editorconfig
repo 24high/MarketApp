@@ -1,0 +1,129 @@
+# Marketwatch — Stil- und Analyzer-Regeln.
+# Zusammen mit TreatWarningsAsErrors werden alle hier auf "warning" gesetzten Regeln
+# zu Build-Fehlern. Das ist beabsichtigt: Konventionen, die gelten sollen, muessen erzwungen werden.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml,csproj,props,targets,axaml,xaml,xml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+indent_size = 4
+max_line_length = 140
+
+# --- Sprachkonventionen -------------------------------------------------------------
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_using_directive_placement = outside_namespace:warning
+csharp_prefer_braces = true:warning
+csharp_style_prefer_primary_constructors = false:suggestion
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_expression_bodied_properties = true:suggestion
+csharp_prefer_simple_using_statement = true:suggestion
+csharp_style_prefer_pattern_matching = true:suggestion
+csharp_style_throw_expression = true:suggestion
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_style_readonly_field = true:suggestion
+dotnet_style_object_initializer = true:suggestion
+dotnet_style_collection_initializer = true:suggestion
+dotnet_style_prefer_conditional_expression_over_assignment = false:silent
+dotnet_style_prefer_conditional_expression_over_return = false:silent
+
+# --- Benennung ----------------------------------------------------------------------
+dotnet_naming_rule.interfaces_start_with_i.severity = warning
+dotnet_naming_rule.interfaces_start_with_i.symbols = interface_symbols
+dotnet_naming_rule.interfaces_start_with_i.style = prefix_i_pascal
+dotnet_naming_symbols.interface_symbols.applicable_kinds = interface
+dotnet_naming_symbols.interface_symbols.applicable_accessibilities = *
+dotnet_naming_style.prefix_i_pascal.required_prefix = I
+dotnet_naming_style.prefix_i_pascal.capitalization = pascal_case
+
+dotnet_naming_rule.types_are_pascal_case.severity = warning
+dotnet_naming_rule.types_are_pascal_case.symbols = type_symbols
+dotnet_naming_rule.types_are_pascal_case.style = pascal_case_style
+dotnet_naming_symbols.type_symbols.applicable_kinds = class,struct,enum,delegate
+dotnet_naming_symbols.type_symbols.applicable_accessibilities = *
+dotnet_naming_style.pascal_case_style.capitalization = pascal_case
+
+dotnet_naming_rule.members_are_pascal_case.severity = warning
+dotnet_naming_rule.members_are_pascal_case.symbols = member_symbols
+dotnet_naming_rule.members_are_pascal_case.style = pascal_case_style
+dotnet_naming_symbols.member_symbols.applicable_kinds = property,method,event
+dotnet_naming_symbols.member_symbols.applicable_accessibilities = public,internal,protected,protected_internal
+
+# Konstanten und statisch-schreibgeschuetzte Felder bleiben PascalCase; nur echte
+# Instanzfelder tragen den Unterstrich. Die Reihenfolge ist relevant: die erste passende Regel gewinnt.
+dotnet_naming_rule.constants_are_pascal_case.severity = warning
+dotnet_naming_rule.constants_are_pascal_case.symbols = const_field_symbols
+dotnet_naming_rule.constants_are_pascal_case.style = pascal_case_style
+dotnet_naming_symbols.const_field_symbols.applicable_kinds = field
+dotnet_naming_symbols.const_field_symbols.applicable_accessibilities = *
+dotnet_naming_symbols.const_field_symbols.required_modifiers = const
+
+dotnet_naming_rule.static_readonly_fields_are_pascal_case.severity = warning
+dotnet_naming_rule.static_readonly_fields_are_pascal_case.symbols = static_readonly_field_symbols
+dotnet_naming_rule.static_readonly_fields_are_pascal_case.style = pascal_case_style
+dotnet_naming_symbols.static_readonly_field_symbols.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_field_symbols.applicable_accessibilities = *
+dotnet_naming_symbols.static_readonly_field_symbols.required_modifiers = static,readonly
+
+dotnet_naming_rule.private_fields_are_underscore_camel.severity = warning
+dotnet_naming_rule.private_fields_are_underscore_camel.symbols = private_field_symbols
+dotnet_naming_rule.private_fields_are_underscore_camel.style = underscore_camel_case
+dotnet_naming_symbols.private_field_symbols.applicable_kinds = field
+dotnet_naming_symbols.private_field_symbols.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+
+# --- Formatierung als Fehler --------------------------------------------------------
+dotnet_diagnostic.IDE0055.severity = warning
+
+# --- Nullability ist nicht verhandelbar ---------------------------------------------
+dotnet_diagnostic.CS8600.severity = error
+dotnet_diagnostic.CS8602.severity = error
+dotnet_diagnostic.CS8603.severity = error
+dotnet_diagnostic.CS8604.severity = error
+dotnet_diagnostic.CS8618.severity = error
+dotnet_diagnostic.CS8625.severity = error
+
+# --- Korrektheit bei Geld, Zeit und Kultur ------------------------------------------
+# Kulturabhaengiges Parsen/Formatieren muss explizit sein: die Marktplaetze liefern deutsche
+# Zahlenformate, die Datenbank und alle Vergleiche arbeiten invariant.
+dotnet_diagnostic.CA1305.severity = warning
+dotnet_diagnostic.CA1304.severity = warning
+dotnet_diagnostic.CA1310.severity = warning
+dotnet_diagnostic.CA1311.severity = warning
+dotnet_diagnostic.CA1862.severity = warning
+
+# --- Bewusst abgeschaltet -----------------------------------------------------------
+# CA1848 (LoggerMessage-Delegates) ist fuer eine Desktop-App mit wenigen Logaufrufen pro
+# Sekunde unverhaeltnismaessig.
+dotnet_diagnostic.CA1848.severity = none
+# CA1031 (kein catch(Exception)) kollidiert mit der Adapter-Isolation: ein abstuerzender
+# Adapter darf den Crawl-Worker nicht mitreissen.
+dotnet_diagnostic.CA1031.severity = none
+# CA1707 (keine Unterstriche) kollidiert mit der Testbenennung Methode_Situation_Erwartung.
+dotnet_diagnostic.CA1707.severity = none
+# CA1062 (Null-Pruefung oeffentlicher Parameter) ist bei aktiviertem Nullable redundant.
+dotnet_diagnostic.CA1062.severity = none
+
+[tests/**/*.cs]
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.CA1852.severity = none

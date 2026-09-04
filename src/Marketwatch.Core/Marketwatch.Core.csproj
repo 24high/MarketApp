@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Marketwatch.Core enthaelt die gesamte Fachlogik: Domaenenmodelle, Gruppierung, Statistik,
+    Gebuehren und Scoring. Dieses Projekt darf bewusst KEINE Abhaengigkeit auf EF Core, Avalonia,
+    HTTP oder das Dateisystem bekommen, damit alle Rechenwege ohne Infrastruktur testbar bleiben.
+  -->
+  <PropertyGroup>
+    <RootNamespace>Marketwatch.Core</RootNamespace>
+  </PropertyGroup>
+
+</Project>
