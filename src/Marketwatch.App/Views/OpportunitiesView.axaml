@@ -96,6 +96,8 @@
             <TextBlock Text="Kalkulation" FontWeight="SemiBold" />
             <Button Content="Merken" Command="{Binding MarkWatchedCommand}" />
             <Button Content="Verwerfen" Command="{Binding DismissCommand}" />
+            <Button Content="Als Watch übernehmen" Command="{Binding PromoteToWatchCommand}" />
+            <Button Content="Produkt falsch gematcht" Command="{Binding RejectMatchCommand}" />
             <TextBlock Text="{Binding StatusMessage}" Classes="muted" VerticalAlignment="Center" />
           </StackPanel>
           <ScrollViewer>

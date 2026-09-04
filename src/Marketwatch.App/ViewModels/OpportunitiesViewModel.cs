@@ -4,6 +4,7 @@ using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Marketwatch.Core.Domain;
+using Marketwatch.Core.Grouping;
 using Marketwatch.Data;
 using Marketwatch.Data.Entities;
 using Marketwatch.Services.Queries;
@@ -84,6 +85,108 @@ public sealed partial class OpportunitiesViewModel(
         {
             IsBusy = false;
         }
+    }
+
+    /// <summary>
+    /// Turns a discovery find into a proper watch, so the product is tracked from now on instead of
+    /// being stumbled over again.
+    /// </summary>
+    [RelayCommand]
+    public async Task PromoteToWatchAsync(CancellationToken cancellationToken)
+    {
+        OpportunityRow? row = SelectedDiscovery ?? SelectedTracked;
+
+        if (row is null)
+        {
+            return;
+        }
+
+        await using MarketwatchDbContext context =
+            await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(true);
+
+        string term = string.Join(' ', TitleNormalizer.Tokenize(row.Title).Take(4));
+
+        if (term.Length == 0)
+        {
+            StatusMessage = "Aus diesem Titel lässt sich kein sinnvoller Suchbegriff ableiten.";
+            return;
+        }
+
+        context.Watches.Add(new Watch
+        {
+            SearchTerm = term,
+            CreatedAt = timeProvider.GetUtcNow(),
+            Notes = $"Aus einem Discovery-Fund übernommen: {row.Title}",
+        });
+
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(true);
+        StatusMessage = $"Watch \u201E{term}\u201C angelegt.";
+    }
+
+    /// <summary>
+    /// Records that the product behind this finding was matched wrongly. The listing leaves the group and
+    /// its most distinctive word becomes an exclusion, so the same mistake is not repeated.
+    /// </summary>
+    [RelayCommand]
+    public async Task RejectMatchAsync(CancellationToken cancellationToken)
+    {
+        OpportunityRow? row = SelectedDiscovery ?? SelectedTracked;
+
+        if (row is null)
+        {
+            return;
+        }
+
+        await using MarketwatchDbContext context =
+            await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(true);
+
+        Listing? listing = await context.Listings
+            .FirstOrDefaultAsync(candidate => candidate.Id == row.BuyListingId, cancellationToken)
+            .ConfigureAwait(true);
+
+        if (listing?.WatchGroupId is not { } groupId)
+        {
+            return;
+        }
+
+        WatchGroup? group = await context.WatchGroups
+            .FirstOrDefaultAsync(candidate => candidate.Id == groupId, cancellationToken)
+            .ConfigureAwait(true);
+
+        if (group is not null)
+        {
+            IReadOnlyList<string> tokens = TitleNormalizer.Tokenize(listing.Title);
+            string? distinctive = tokens
+                .Except(group.MatchRules.RequiredTerms, StringComparer.Ordinal)
+                .FirstOrDefault();
+
+            if (distinctive is not null)
+            {
+                group.MatchRules = group.MatchRules with
+                {
+                    ForbiddenTerms = [.. group.MatchRules.ForbiddenTerms.Append(distinctive).Distinct(StringComparer.Ordinal)],
+                };
+            }
+
+            group.ConfirmedByUser = true;
+        }
+
+        listing.WatchGroupId = null;
+        listing.GroupConfidence = 0;
+
+        Opportunity? opportunity = await context.Opportunities
+            .FirstOrDefaultAsync(candidate => candidate.Id == row.Id, cancellationToken)
+            .ConfigureAwait(true);
+
+        if (opportunity is not null)
+        {
+            context.Opportunities.Remove(opportunity);
+        }
+
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(true);
+
+        StatusMessage = "Zuordnung verworfen. Der unterscheidende Begriff ist jetzt ein Ausschluss der Gruppe.";
+        await RefreshAsync(cancellationToken).ConfigureAwait(true);
     }
 
     [RelayCommand]

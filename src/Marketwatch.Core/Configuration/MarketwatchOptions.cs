@@ -25,6 +25,8 @@ public sealed class MarketwatchOptions
 
     public AlertOptions Alerts { get; set; } = new();
 
+    public DiscoveryOptions Discovery { get; set; } = new();
+
     public ScoringOptions Scoring { get; set; } = new();
 }
 
@@ -92,6 +94,54 @@ public sealed class StatisticsOptions
 
     /// <summary>Share trimmed from each end for the trimmed mean, in percent.</summary>
     public double TrimPercent { get; set; } = 10.0;
+}
+
+/// <summary>
+/// Settings of the discovery module — the part that looks for bargains the user did not search for.
+/// Every strategy can be switched off individually, because each one costs requests on marketplaces
+/// that throttle.
+/// </summary>
+public sealed class DiscoveryOptions
+{
+    public bool Enabled { get; set; }
+
+    /// <summary>How often the sweeps run.</summary>
+    public int SweepIntervalMinutes { get; set; } = 240;
+
+    /// <summary>Broad search terms swept for new listings, sorted by newest first.</summary>
+    public IList<string> SweepTerms { get; set; } = ["konvolut", "haushaltsaufloesung", "sammlung", "nachlass"];
+
+    public bool PriceAnomalyEnabled { get; set; } = true;
+
+    public bool IdentifierMatchEnabled { get; set; } = true;
+
+    public bool SignalWordsEnabled { get; set; } = true;
+
+    public bool PriceDropEnabled { get; set; } = true;
+
+    /// <summary>
+    /// Wording that suggests the seller does not know what the item is worth. Weak on its own, useful in
+    /// combination with a price that sits below the known distribution.
+    /// </summary>
+    public IList<string> SignalWords { get; set; } =
+    [
+        "nachlass", "haushaltsaufloesung", "sammlung", "konvolut", "muss weg", "umzug",
+        "keine ahnung", "weiss nicht was es wert ist", "erbstueck", "dachboden", "keller",
+    ];
+
+    /// <summary>Price drop within the observation window that counts as a signal, in percent.</summary>
+    public decimal PriceDropPercent { get; set; } = 20m;
+
+    public int PriceDropWindowDays { get; set; } = 14;
+
+    /// <summary>How far below the reference a price has to sit to count as an anomaly, in percent.</summary>
+    public decimal AnomalyBelowReferencePercent { get; set; } = 30m;
+
+    /// <summary>Discovery findings start with a lower confidence than tracked ones, by construction.</summary>
+    public double BaseConfidence { get; set; } = 0.5;
+
+    /// <summary>Number of finds in one search space after which a real watch is suggested.</summary>
+    public int AutoPromotionThreshold { get; set; } = 5;
 }
 
 public sealed class AlertOptions

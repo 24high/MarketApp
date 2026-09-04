@@ -313,3 +313,32 @@ Preisniveaus (höchstens Faktor 3 auseinander):
 
 Die Asymmetrie ist Absicht: eine übersehene Verknüpfung kostet eine Arbitrage-Zeile, eine falsche führt
 zwei Produkte zu einem Referenzpreis zusammen und macht jede darauf gebaute Marge zur Fiktion.
+
+## Discovery (Meilenstein 10)
+
+Das Discovery-Modul sucht Angebote, nach denen niemand gesucht hat. Es ist per Default **abgeschaltet**,
+weil jede Strategie Anfragen auf Märkten kostet, die drosseln.
+
+**Strategien**, einzeln zuschaltbar:
+
+1. **Kategorie-Sweeps** über breite Begriffe („konvolut", „haushaltsauflösung", „nachlass"), sortiert
+   nach „neu eingestellt".
+2. **Preisanomalie:** liegt der Effektivpreis mindestens 30 % unter dem Sold-Median der Gruppe, der das
+   Angebot am ähnlichsten ist, ist es ein Kandidat.
+3. **Identifier-Match:** EAN/ASIN/ISBN im Angebot werden direkt gegen bekannte Produkte abgeglichen —
+   der zuverlässigste Pfad.
+4. **Signalwörter:** „Nachlass", „muss weg", „keine Ahnung was das wert ist". Für sich genommen schwach —
+   jemand kann „Nachlass" über einen korrekt bepreisten Artikel schreiben — und nur zusammen mit einem
+   tatsächlich niedrigen Preis aussagekräftig.
+5. **Preissturz:** Senkung um mindestens 20 % innerhalb von 14 Tagen laut `listing_price_history`.
+6. **Auto-Promotion:** häufen sich Funde in einem Suchraum, schlägt die App eine reguläre Watch vor.
+
+**Referenz aus lokalen Daten, nicht aus einer Live-Abfrage je Angebot.** Der Auftrag sieht vor, jedes
+gefundene Angebot gegen seine eigene Titel-Nachbarschaft zu prüfen. Umgesetzt ist das gegen die bereits
+gespeicherten Gruppenstatistiken statt über eine frische Suche pro Treffer: eine Referenzabfrage je
+Angebot würde das Anfragevolumen um zwei Größenordnungen erhöhen und die Adapter zuverlässig in die
+Sperre treiben — was mehr Daten kostet, als die etwas ältere Referenz an Genauigkeit einbüßt.
+
+**Discovery-Funde sind strikt getrennt** und tragen eine gedeckelte Konfidenz. Ihre Gruppenzuordnung ist
+eine Schlussfolgerung, keine beobachtete Tatsache. Das Feedback des Nutzers wirkt zurück: „Produkt falsch
+gematcht" löst die Zuordnung und schreibt das unterscheidende Wort als Ausschluss in die Gruppenregeln.

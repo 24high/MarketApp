@@ -1,6 +1,7 @@
 using Marketwatch.Core.Grouping;
 using Marketwatch.Services.Arbitrage;
 using Marketwatch.Services.Crawling;
+using Marketwatch.Services.Discovery;
 using Marketwatch.Services.Grouping;
 using Marketwatch.Services.Matching;
 using Marketwatch.Services.Notifications;
@@ -29,6 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<OpportunityEvaluationService>();
         services.AddSingleton<ArbitrageService>();
         services.AddSingleton<ProductMatchingService>();
+        services.AddSingleton<DiscoveryService>();
 
         services.AddSingleton<NotificationDispatcher>();
         services.AddSingleton<INotificationSink, DiscordNotificationSink>();
@@ -40,6 +42,7 @@ public static class ServiceCollectionExtensions
         services.AddHostedService<CrawlSchedulerService>();
         services.AddHostedService<CrawlWorkerService>();
         services.AddHostedService<AuctionFollowUpService>();
+        services.AddHostedService<DiscoveryBackgroundService>();
 
         return services;
     }
