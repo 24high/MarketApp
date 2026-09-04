@@ -9,6 +9,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Parsers stay internal: they are an implementation detail of their adapter, but they are also
+         the part that must be tested directly against recorded pages. -->
+    <InternalsVisibleTo Include="Marketwatch.Adapters.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="AngleSharp" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Binder" />
     <PackageReference Include="Microsoft.Extensions.Http" />

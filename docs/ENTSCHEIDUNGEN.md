@@ -102,3 +102,64 @@ reproduzierbar mit derselben EF-Version erzeugt werden wie die Laufzeit sie anwe
 **Migrationen von den Stilregeln ausgenommen.** Generierter Code wird in `.editorconfig` als
 `generated_code = true` markiert; sonst müsste jede neue Migration von Hand an Formatierungs- und
 Analyzer-Regeln angepasst werden, die der Generator beim nächsten Mal wieder ignoriert.
+
+## Meilenstein 2
+
+**Kleinanzeigen statt eBay als Referenzadapter.** Geplant war eBay als erste Implementierung. Beim
+Aufzeichnen der Fixtures hat sich gezeigt: **ebay.de antwortet dieser Maschine mit HTTP 403 — mit
+ehrlichem User-Agent ebenso wie mit einem Browser-User-Agent.** Die Sperre sitzt serverseitig und wäre
+nur mit Techniken zu umgehen, die als Bot-Schutz-Umgehung gelten (TLS-Fingerprint-Spoofing,
+Proxy-Rotation); das ist durch §12 des Auftrags und durch die Betriebsregeln ausgeschlossen. Referenz
+ist deshalb **Kleinanzeigen**, das zuverlässig Daten liefert und zugleich den schwierigeren Fachfall
+abdeckt: keine Endzeit, kein Verkaufssignal, also zensierte Beobachtungen.
+
+Zusätzlich geprüft (04.09.2026, jeweils mit Browser-User-Agent):
+
+| Markt | Ergebnis |
+|---|---|
+| kleinanzeigen.de | 200, vollständige Trefferliste |
+| vinted.de | 200, Katalogseite mit Preisen |
+| willhaben.at | 200 |
+| booklooker.de | 200, aber Preise nicht im HTML |
+| hood.de | Suchpfad `/f/…` liefert 302 auf eine Fehlerseite |
+| ebay.de | **403** |
+| ricardo.ch | **403** |
+
+**Der eBay-Adapter ist trotzdem gebaut**, wie von dir entschieden — gegen die dokumentierte
+`li.s-item`-Struktur. Die Fixtures dazu sind **nachgebildet, nicht aufgezeichnet**, und tragen diesen
+Hinweis in der Datei. Die Tests beweisen, dass der Parser diese Struktur korrekt liest; sie beweisen
+nicht, dass eBay sie heute noch ausliefert. Im Betrieb meldet sich der Adapter über den
+`AdapterHealthMonitor` als *blockiert* — er tut nicht so, als wäre der Markt leer.
+
+**Adapter-Verträge liegen in `Marketwatch.Core`.** `IMarketplaceAdapter`, `ListingDto`, `SearchQuery`,
+`AdapterCapabilities`, `RateLimitPolicy` und die Health-Typen sind reine Datenverträge ohne
+HTTP-Abhängigkeit. Damit kann die Auswertungsschicht gegen Fähigkeiten programmieren
+(`Capabilities.HasSoldData`) statt gegen Marktplatznamen.
+
+**Parsing-Anker sind Datenattribute und strukturierte Daten, keine CSS-Klassen.** Kleinanzeigen liefert
+Utility-Klassen, die sich bei jedem Deployment ändern; stabil sind `article[data-adid]`, das eingebettete
+schema.org-JSON und die Element-IDs der Detailseite (`#viewad-title`, `#viewad-price`,
+`meta[itemprop=price]`).
+
+**Der Preis wird aus dem letzten passenden Textknoten gelesen, nicht aus dem ersten.** Beschreibungen
+enthalten regelmäßig Preise anderer Artikel („Just Dance 2021 20,00 €"). Der erste Treffer im
+Artikeltext wäre systematisch der falsche — ein Fehler, der die gesamte Preisstatistik verzerrt hätte.
+Ein Test hält genau diesen Fall fest.
+
+**„Sehr Gut" wird auf `LikeNew` abgebildet, „Gut" auf `Used`.** Verkäufer bewerten optimistisch. Würde
+„gut" als beinahe neu gelten, lägen die Referenzpreise systematisch zu hoch.
+
+**Keine Wiederholung bei 403 und 429.** Die Resilience-Pipeline wiederholt nur bei 5xx, Timeouts und
+Netzwerkfehlern. 403 und 429 heißen „aufhören", nicht „nochmal versuchen"; der Circuit Breaker pausiert
+den Adapter stattdessen.
+
+**Ein einbrechender Trefferzähler gilt als Störung, nicht als leerer Markt.** Liefert eine Suche
+weniger als die Hälfte der Treffer des Vorlaufs, geht der Adapter auf `Degraded` und meldet das. Ohne
+diese Prüfung sieht ein Layoutwechsel exakt so aus wie ein Markt ohne Angebote — und verzerrt still
+jede Statistik.
+
+**Secret Store plattformabhängig, mit ehrlichem Fallback.** Windows DPAPI, macOS-Schlüsselbund über
+`security`, Linux über `secret-tool`; wenn nichts davon vorhanden ist, eine AES-GCM-verschlüsselte
+Datei mit Schlüsseldatei (Rechte 0600). Der Fallback schützt gegen Backups, Logs und beiläufiges
+Mitlesen — nicht gegen jemanden, der ohnehin als dieser Benutzer Dateien lesen kann. Das steht so auch
+im Code.

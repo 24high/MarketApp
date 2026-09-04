@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia;
+using Marketwatch.Adapters.DependencyInjection;
 using Marketwatch.App.ViewModels;
 using Marketwatch.Core.Configuration;
 using Marketwatch.Data.DependencyInjection;
@@ -103,6 +104,7 @@ internal static class Program
 
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddMarketwatchData(AppPaths.DatabaseFilePath);
+        builder.Services.AddMarketwatchAdapters(AppPaths.DataDirectory);
         builder.Services.AddSingleton<StartupSummaryProvider>();
         builder.Services.AddSingleton<StartupSummaryHolder>();
         builder.Services.AddTransient(provider =>
