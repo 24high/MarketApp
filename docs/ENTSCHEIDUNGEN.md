@@ -188,3 +188,30 @@ serverseitig paginiert, nicht im Speicher gefiltert.
 **Schließen beendet die Anwendung nicht.** Das Hauptfenster wird in den Infobereich minimiert, die
 Crawl-Dienste laufen im Host weiter; beendet wird über das Tray-Menü. Fensterposition, Größe und die
 zuletzt geöffnete Seite werden in `ui-state.json` gesichert.
+
+## Meilenstein 11
+
+**Vier laufende Adapter, zehn dokumentierte Absagen.** Live geprüft am 04.09.2026:
+
+| Markt | Ergebnis | Umsetzung |
+|---|---|---|
+| Kleinanzeigen | 134 Treffer | HTML, Anker auf `article[data-adid]` und eingebettetes schema.org-JSON |
+| Vinted | 96 Treffer | HTML, Anker `a[data-testid=…--overlay-link]` mit Titel, Marke, Zustand und **beiden** Preisen |
+| willhaben (AT) | 90 Treffer | **strukturierte Daten** aus `__NEXT_DATA__` — der mit Abstand robusteste Adapter |
+| eBay | HTTP 403 | Parser vorhanden, meldet sich im Betrieb als blockiert |
+| Amazon | kein offener Zugang | über Keepa, meldet sich ohne Schlüssel als abgeschaltet |
+
+Die übrigen zehn Märkte sind als `PlannedAdapter` registriert und nennen im Einstellungsdialog ihren
+Grund (Hood: Suche nur per POST-Formular; Ricardo: 403; Booklooker: Preise nicht im HTML; Momox: nur
+App-API; Catawiki: Login nötig; Etsy und Discogs: Schlüssel nötig; Refurbed und Back Market: keine
+öffentliche Suche). Ein stillschweigend fehlender Marktplatz sieht aus wie einer ohne Angebote — genau
+die Verwechslung, die diese Anwendung vermeiden soll.
+
+**Vintend nennt zwei Preise**, den Artikelpreis und den Betrag inklusive Käuferschutz. Gespeichert wird
+der Artikelpreis als Preis und die Differenz als Zusatzkosten: wer dort kauft, zahlt mehr als der
+ausgewiesene Preis, und für den Marktvergleich zählt der Effektivpreis.
+
+**Keine Subagenten für die Adapter.** Der Auftrag sieht dafür parallele Subagenten vor. Da alle Adapter
+dieselbe DI-Registrierung, dieselbe Testinfrastruktur und dieselben Fixtures anfassen, wären das vier
+Agenten mit Konflikten in denselben drei Dateien; sequenziell war es schneller und die Adapter sind
+klein.

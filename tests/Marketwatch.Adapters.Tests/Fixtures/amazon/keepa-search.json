@@ -1,0 +1,22 @@
+{
+  "_comment": "ACHTUNG: keine aufgezeichnete Antwort. Ohne Keepa-Schluessel konnte keine echte Antwort geholt werden. Nachgebildet ist die dokumentierte Struktur (products[] mit asin, title, stats.current in Cent, -1 = kein Angebot).",
+  "timestamp": 1788500000000,
+  "tokensLeft": 300,
+  "products": [
+    {
+      "asin": "B07SXWLLXH",
+      "title": "The Legend of Zelda: Link's Awakening - [Nintendo Switch]",
+      "stats": { "current": [-1, 4499, 3999], "buyBoxPrice": 4299 }
+    },
+    {
+      "asin": "B0779PFN3B",
+      "title": "Super Mario Odyssey - [Nintendo Switch]",
+      "stats": { "current": [4999, 4750, -1] }
+    },
+    {
+      "asin": "B08GG9CMLR",
+      "title": "Nicht verfügbarer Artikel",
+      "stats": { "current": [-1, -1, -1] }
+    }
+  ]
+}

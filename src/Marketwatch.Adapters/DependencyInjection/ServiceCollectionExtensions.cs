@@ -1,10 +1,14 @@
 using System.Net;
+using Marketwatch.Adapters.Amazon;
 using Marketwatch.Adapters.Ebay;
 using Marketwatch.Adapters.Health;
 using Marketwatch.Adapters.Http;
 using Marketwatch.Adapters.Kleinanzeigen;
+using Marketwatch.Adapters.Planned;
 using Marketwatch.Adapters.Robots;
 using Marketwatch.Adapters.Secrets;
+using Marketwatch.Adapters.Vinted;
+using Marketwatch.Adapters.Willhaben;
 using Marketwatch.Core.Adapters;
 using Marketwatch.Core.Configuration;
 using Marketwatch.Core.Domain;
@@ -74,11 +78,55 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<KleinanzeigenAdapter>();
         services.AddSingleton<EbayHtmlAdapter>();
+        services.AddSingleton<VintedAdapter>();
+        services.AddSingleton<WillhabenAdapter>();
+        services.AddSingleton<AmazonKeepaAdapter>();
 
         RegisterAdapter<KleinanzeigenAdapter>(services, Marketplaces.EbayKleinanzeigen);
         RegisterAdapter<EbayHtmlAdapter>(services, Marketplaces.Ebay);
+        RegisterAdapter<VintedAdapter>(services, Marketplaces.Vinted);
+        RegisterAdapter<WillhabenAdapter>(services, Marketplaces.Willhaben);
+        RegisterAdapter<AmazonKeepaAdapter>(services, Marketplaces.Amazon);
+
+        RegisterPlannedAdapters(services);
 
         return services;
+    }
+
+    /// <summary>
+    /// Marketplaces that are known but not crawlable yet. They are registered with their reason so the
+    /// settings page can say why — a silently missing marketplace looks exactly like one without offers.
+    /// </summary>
+    private static void RegisterPlannedAdapters(IServiceCollection services)
+    {
+        (string Key, string Name, string Reason)[] planned =
+        [
+            (Marketplaces.Hood, "Hood.de", "Suche läuft nur über ein POST-Formular; kein stabiler Abrufpfad."),
+            (Marketplaces.Ricardo, "Ricardo (CH)", "ricardo.ch beantwortet Anfragen dieser Art mit HTTP 403."),
+            (Marketplaces.Booklooker, "Booklooker", "Preise stehen nicht im ausgelieferten HTML; Adapter offen."),
+            (Marketplaces.Momox, "Momox", "Ankaufspreise nur über die App-API, kein öffentlicher Endpunkt."),
+            (Marketplaces.Rakuten, "Rakuten.de", "Marktplatz eingestellt beziehungsweise ohne offenen Zugang."),
+            (Marketplaces.Catawiki, "Catawiki", "Auktionsdaten nur eingeloggt einsehbar."),
+            (Marketplaces.Etsy, "Etsy", "Offizielle API mit Schlüssel nötig; noch nicht hinterlegt."),
+            (Marketplaces.Discogs, "Discogs", "Offizielle API mit Token nötig; noch nicht hinterlegt."),
+            (Marketplaces.Refurbed, "Refurbed", "Keine öffentliche Suchschnittstelle."),
+            (Marketplaces.Backmarket, "Back Market", "Keine öffentliche Suchschnittstelle."),
+        ];
+
+        foreach ((string key, string name, string reason) in planned)
+        {
+            services.AddSingleton<IMarketplaceAdapter>(provider => new PlannedAdapter(
+                key,
+                name,
+                reason,
+                provider.GetRequiredService<IAdapterHealthMonitor>()));
+
+            services.AddKeyedSingleton<IMarketplaceAdapter>(key, (provider, _) => new PlannedAdapter(
+                key,
+                name,
+                reason,
+                provider.GetRequiredService<IAdapterHealthMonitor>()));
+        }
     }
 
     private static void RegisterAdapter<TAdapter>(IServiceCollection services, string key)
