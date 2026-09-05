@@ -314,3 +314,37 @@ sind — gerade wenn der Schalter aus ist.
 
 **Fehler eines Abonnenten kippen keinen Crawl.** Der Melder fängt Ausnahmen der Empfänger ab: die
 Benachrichtigung ist eine Gefälligkeit, kein Grund, einen laufenden Crawl scheitern zu lassen.
+
+## Nachtrag: die Platzhalter durchgearbeitet
+
+Von neun Platzhaltern laufen jetzt vier, zwei brauchen nur noch einen Schlüssel, drei bleiben
+unmöglich. Geprüft am 05.09.2026, jeder einzeln:
+
+| Markt | Befund | Ergebnis |
+|---|---|---|
+| refurbed | Trefferseite liegt unter `/search/2/`, nicht unter `/search/` — dort kommt nur die Hülle | **läuft**, 16 Treffer live |
+| booklooker | Trefferliste enthält keine Preise, nur eine schema.org-`ItemList` mit Angebots-URLs | **läuft**, 20 Treffer live |
+| Etsy | Website antwortet mit CAPTCHA; offizielle API v3 braucht nur einen kostenlosen Anwendungsschlüssel | **API-Adapter**, Schlüssel in den Einstellungen |
+| Discogs | Website 403; offizielle API mit Token, `lowest_price` je Release ist ein echter Referenzpreis | **API-Adapter**, Token in den Einstellungen |
+| Rakuten | `rakuten.de` ist heute ein Cashback-Portal, die Suche liefert 404 | Marktplatz existiert nicht mehr |
+| Ricardo | CAPTCHA-Seite auf jedem Pfad | nicht möglich |
+| Catawiki | 403 auf jedem Pfad | nicht möglich |
+| Back Market | 403 auf jedem Pfad | nicht möglich |
+| Momox | Website 403; Ankaufspreise nur über die App-Schnittstelle | nicht möglich |
+
+**Booklooker holt Detailseiten nach.** Die Trefferliste nennt keine Preise, und eine Liste ohne Preise
+ist für eine Statistik wertlos. Der Adapter holt deshalb die ersten zwanzig Angebotsseiten einzeln —
+eine Anfrage je Angebot. Deswegen ist sein Rate-Limit niedrig und seine Trefferzahl bewusst klein.
+
+**refurbed ist eine Obergrenze, kein Schnäppchenmarkt.** Er nennt neben dem Refurbished-Preis den
+Neupreis desselben Modells. Beides zusammen klammert ein, was ein gebrauchtes Gerät realistisch bringen
+kann. Refurbished wird als `LikeNew` geführt, nie als `New`.
+
+**Discogs liefert `lowest_price` je Release** — das günstigste aktuell angebotene Exemplar. Das kostet
+eine Anfrage je Release, weshalb nur die ersten zwanzig bepreist werden. Releases, die niemand verkauft,
+erzeugen kein Angebot statt eines Preises von null.
+
+**Ein leeres JSON-Array hätte drei Adapter zum Absturz gebracht.** `EnumerateArray().FirstOrDefault()`
+liefert bei leerem Array ein undefiniertes Element, und jeder Zugriff darauf wirft. Aufgefallen ist es an
+einem Discogs-Release ohne Barcode — dieselbe Stelle steckte auch im eBay- und im idealo-Adapter. Alle
+drei sind abgesichert und haben einen Regressionstest.

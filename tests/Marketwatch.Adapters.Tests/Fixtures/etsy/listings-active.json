@@ -1,0 +1,20 @@
+{
+  "_comment": "ACHTUNG: keine aufgezeichnete Antwort. Ohne Etsy-Schluessel konnte keine echte Antwort geholt werden. Nachgebildet ist die dokumentierte Struktur von /v3/application/listings/active: results[] mit listing_id, title, url und price{amount,divisor,currency_code}.",
+  "count": 2,
+  "results": [
+    {
+      "listing_id": 1234567890,
+      "title": "Nintendo Switch Hülle handgemacht aus Filz",
+      "url": "https://www.etsy.com/de/listing/1234567890/nintendo-switch-huelle",
+      "price": { "amount": 2450, "divisor": 100, "currency_code": "EUR" },
+      "quantity": 3
+    },
+    {
+      "listing_id": 9876543210,
+      "title": "Vintage Zelda Poster 1987",
+      "url": "https://www.etsy.com/de/listing/9876543210/vintage-zelda-poster",
+      "price": { "amount": 3999, "divisor": 100, "currency_code": "USD" },
+      "quantity": 1
+    }
+  ]
+}

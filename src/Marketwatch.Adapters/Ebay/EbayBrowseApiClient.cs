@@ -292,10 +292,27 @@ public sealed class EbayBrowseApiClient(
             ? value.GetString()
             : null;
 
-    private static string? ReadFirstArrayValue(JsonElement element, string property) =>
-        element.TryGetProperty(property, out JsonElement array) && array.ValueKind == JsonValueKind.Array
-            ? array.EnumerateArray().FirstOrDefault().GetString()
-            : null;
+    /// <summary>
+    /// First string of an array property, or null. An empty array yields an undefined element, and
+    /// GetString() on that throws — an item without the property would otherwise fail the whole page.
+    /// </summary>
+    private static string? ReadFirstArrayValue(JsonElement element, string property)
+    {
+        if (!element.TryGetProperty(property, out JsonElement array) || array.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        foreach (JsonElement item in array.EnumerateArray())
+        {
+            if (item.ValueKind == JsonValueKind.String)
+            {
+                return item.GetString();
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>The API id is "v1|1234567890|0"; the middle part is the classic item number.</summary>
     private static string? ExtractLegacyId(string? itemId)

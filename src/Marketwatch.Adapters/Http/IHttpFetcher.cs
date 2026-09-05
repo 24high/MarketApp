@@ -18,11 +18,16 @@ public sealed record FetchResult(bool Success, string? Content, int StatusCode, 
 /// </summary>
 public interface IHttpFetcher
 {
+    /// <summary>
+    /// Fetches a URL. <paramref name="headers"/> carries per-request headers such as an API key; they
+    /// never go on the shared client, so one adapter's credentials cannot leak into another's requests.
+    /// </summary>
     Task<FetchResult> GetStringAsync(
         string marketplace,
         Uri uri,
         RateLimitPolicy rateLimit,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        IReadOnlyList<KeyValuePair<string, string>>? headers = null);
 
     /// <summary>
     /// Submits a form. Needed for marketplaces whose search has no addressable URL — Hood only answers

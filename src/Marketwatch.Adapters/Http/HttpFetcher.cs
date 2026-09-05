@@ -16,8 +16,26 @@ public sealed class HttpFetcher(
         string marketplace,
         Uri uri,
         RateLimitPolicy rateLimit,
-        CancellationToken cancellationToken) =>
-        SendAsync(marketplace, uri, rateLimit, request: null, cancellationToken);
+        CancellationToken cancellationToken,
+        IReadOnlyList<KeyValuePair<string, string>>? headers = null) =>
+        SendAsync(
+            marketplace,
+            uri,
+            rateLimit,
+            headers is null ? null : () => BuildRequest(uri, headers),
+            cancellationToken);
+
+    private static HttpRequestMessage BuildRequest(Uri uri, IReadOnlyList<KeyValuePair<string, string>> headers)
+    {
+        HttpRequestMessage request = new(HttpMethod.Get, uri);
+
+        foreach ((string name, string value) in headers)
+        {
+            request.Headers.TryAddWithoutValidation(name, value);
+        }
+
+        return request;
+    }
 
     public Task<FetchResult> PostFormAsync(
         string marketplace,

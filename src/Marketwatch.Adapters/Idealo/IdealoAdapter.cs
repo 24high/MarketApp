@@ -219,9 +219,7 @@ public sealed class IdealoAdapter(
 
         if (product.TryGetProperty("offers", out JsonElement offers))
         {
-            JsonElement offer = offers.ValueKind == JsonValueKind.Array
-                ? offers.EnumerateArray().FirstOrDefault()
-                : offers;
+            JsonElement offer = FirstObjectOrSelf(offers);
 
             string? price = ReadFirstString(offer, "lowPrice", "price");
 
@@ -289,6 +287,28 @@ public sealed class IdealoAdapter(
                 Identifiers = new ProductIdentifiers { Ean = gtin }.Normalized(),
             };
         }
+    }
+
+    /// <summary>
+    /// First object of an array, or the element itself. Guards against the empty array, whose
+    /// FirstOrDefault is an undefined element that throws on every accessor.
+    /// </summary>
+    private static JsonElement FirstObjectOrSelf(JsonElement element)
+    {
+        if (element.ValueKind != JsonValueKind.Array)
+        {
+            return element;
+        }
+
+        foreach (JsonElement item in element.EnumerateArray())
+        {
+            if (item.ValueKind == JsonValueKind.Object)
+            {
+                return item;
+            }
+        }
+
+        return default;
     }
 
     private static string? ReadFirstString(JsonElement element, params string[] names)

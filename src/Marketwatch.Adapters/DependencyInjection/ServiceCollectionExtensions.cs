@@ -1,12 +1,16 @@
 using System.Net;
 using Marketwatch.Adapters.Amazon;
+using Marketwatch.Adapters.Booklooker;
+using Marketwatch.Adapters.Discogs;
 using Marketwatch.Adapters.Ebay;
+using Marketwatch.Adapters.Etsy;
 using Marketwatch.Adapters.Health;
 using Marketwatch.Adapters.Hood;
 using Marketwatch.Adapters.Http;
 using Marketwatch.Adapters.Idealo;
 using Marketwatch.Adapters.Kleinanzeigen;
 using Marketwatch.Adapters.Planned;
+using Marketwatch.Adapters.Refurbed;
 using Marketwatch.Adapters.Robots;
 using Marketwatch.Adapters.Secrets;
 using Marketwatch.Adapters.Vinted;
@@ -90,6 +94,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<AmazonKeepaAdapter>();
         services.AddSingleton<HoodAdapter>();
         services.AddSingleton<IdealoAdapter>();
+        services.AddSingleton<RefurbedAdapter>();
+        services.AddSingleton<BooklookerAdapter>();
+        services.AddSingleton<EtsyAdapter>();
+        services.AddSingleton<DiscogsAdapter>();
 
         RegisterAdapter<KleinanzeigenAdapter>(services, Marketplaces.EbayKleinanzeigen);
         RegisterAdapter<EbayAdapter>(services, Marketplaces.Ebay);
@@ -98,6 +106,10 @@ public static class ServiceCollectionExtensions
         RegisterAdapter<AmazonKeepaAdapter>(services, Marketplaces.Amazon);
         RegisterAdapter<HoodAdapter>(services, Marketplaces.Hood);
         RegisterAdapter<IdealoAdapter>(services, Marketplaces.Idealo);
+        RegisterAdapter<RefurbedAdapter>(services, Marketplaces.Refurbed);
+        RegisterAdapter<BooklookerAdapter>(services, Marketplaces.Booklooker);
+        RegisterAdapter<EtsyAdapter>(services, Marketplaces.Etsy);
+        RegisterAdapter<DiscogsAdapter>(services, Marketplaces.Discogs);
 
         RegisterPlannedAdapters(services);
 
@@ -112,15 +124,11 @@ public static class ServiceCollectionExtensions
     {
         (string Key, string Name, string Reason)[] planned =
         [
-            (Marketplaces.Ricardo, "Ricardo (CH)", "ricardo.ch beantwortet Anfragen dieser Art mit HTTP 403."),
-            (Marketplaces.Booklooker, "Booklooker", "Preise stehen nicht im ausgelieferten HTML; Adapter offen."),
-            (Marketplaces.Momox, "Momox", "Ankaufspreise nur über die App-API, kein öffentlicher Endpunkt."),
-            (Marketplaces.Rakuten, "Rakuten.de", "Marktplatz eingestellt beziehungsweise ohne offenen Zugang."),
-            (Marketplaces.Catawiki, "Catawiki", "Auktionsdaten nur eingeloggt einsehbar."),
-            (Marketplaces.Etsy, "Etsy", "Offizielle API mit Schlüssel nötig; noch nicht hinterlegt."),
-            (Marketplaces.Discogs, "Discogs", "Offizielle API mit Token nötig; noch nicht hinterlegt."),
-            (Marketplaces.Refurbed, "Refurbed", "Keine öffentliche Suchschnittstelle."),
-            (Marketplaces.Backmarket, "Back Market", "Keine öffentliche Suchschnittstelle."),
+            (Marketplaces.Ricardo, "Ricardo (CH)", "ricardo.ch weist jeden Abruf mit einer CAPTCHA-Seite ab."),
+            (Marketplaces.Momox, "Momox", "Ankaufspreise nur über die App-Schnittstelle; die Website antwortet mit 403."),
+            (Marketplaces.Rakuten, "Rakuten.de", "Der Marktplatz existiert nicht mehr; rakuten.de ist heute ein Cashback-Portal."),
+            (Marketplaces.Catawiki, "Catawiki", "Bot-Schutz weist jeden Abruf mit 403 ab; keine offene Schnittstelle."),
+            (Marketplaces.Backmarket, "Back Market", "Bot-Schutz weist jeden Abruf mit 403 ab; keine offene Schnittstelle."),
         ];
 
         foreach ((string key, string name, string reason) in planned)

@@ -1,0 +1,13 @@
+{
+  "_comment": "Nachgebildete Struktur von /releases/{id}?curr_abbr=EUR. lowest_price ist das guenstigste aktuell angebotene Exemplar.",
+  "id": 249504,
+  "title": "Nevermind",
+  "artists_sort": "Nirvana",
+  "year": 1991,
+  "lowest_price": 12.5,
+  "num_for_sale": 843,
+  "identifiers": [
+    { "type": "Barcode", "value": "0 7599-24425-2 4", "description": "Text" },
+    { "type": "Matrix / Runout", "value": "DIDX-8517" }
+  ]
+}

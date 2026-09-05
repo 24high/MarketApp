@@ -39,6 +39,12 @@
           <TextBlock Text="Keepa-API-Schlüssel für Amazon-Referenzpreise (optional)" />
           <TextBox Text="{Binding KeepaApiKey}" PasswordChar="•" Width="460" HorizontalAlignment="Left" />
 
+          <TextBlock Text="Etsy-Anwendungsschlüssel (optional)" />
+          <TextBox Text="{Binding EtsyApiKey}" PasswordChar="•" Width="460" HorizontalAlignment="Left" />
+
+          <TextBlock Text="Discogs-Token für Musik-Referenzpreise (optional)" />
+          <TextBox Text="{Binding DiscogsToken}" PasswordChar="•" Width="460" HorizontalAlignment="Left" />
+
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Content="Speichern" Command="{Binding SaveCredentialsCommand}" />
             <Button Content="eBay-Verbindung testen" Command="{Binding TestEbayConnectionCommand}" />

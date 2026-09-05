@@ -2,7 +2,9 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Marketwatch.Adapters.Amazon;
+using Marketwatch.Adapters.Discogs;
 using Marketwatch.Adapters.Ebay;
+using Marketwatch.Adapters.Etsy;
 using Marketwatch.Adapters.Secrets;
 using Marketwatch.App.Services;
 using Marketwatch.Core.Adapters;
@@ -59,6 +61,12 @@ public sealed partial class SettingsViewModel(
     private string _keepaApiKey = string.Empty;
 
     [ObservableProperty]
+    private string _etsyApiKey = string.Empty;
+
+    [ObservableProperty]
+    private string _discogsToken = string.Empty;
+
+    [ObservableProperty]
     private string _credentialStatus = string.Empty;
 
     public string PageKey => "settings";
@@ -103,6 +111,8 @@ public sealed partial class SettingsViewModel(
             EbayClientSecret = string.Empty;
             EbayUseSandbox = credentials?.UseSandbox ?? false;
             KeepaApiKey = string.Empty;
+            EtsyApiKey = string.Empty;
+            DiscogsToken = string.Empty;
 
             CredentialStatus = credentials is null
                 ? "Kein eBay-Zugang hinterlegt — eBay läuft dann über die öffentlichen Seiten und wird dort in der Regel blockiert."
@@ -215,8 +225,24 @@ public sealed partial class SettingsViewModel(
                 .ConfigureAwait(true);
         }
 
+        if (!string.IsNullOrWhiteSpace(EtsyApiKey))
+        {
+            await secretStore
+                .SetAsync(EtsyAdapter.SecretKey, EtsyApiKey.Trim(), cancellationToken)
+                .ConfigureAwait(true);
+        }
+
+        if (!string.IsNullOrWhiteSpace(DiscogsToken))
+        {
+            await secretStore
+                .SetAsync(DiscogsAdapter.SecretKey, DiscogsToken.Trim(), cancellationToken)
+                .ConfigureAwait(true);
+        }
+
         EbayClientSecret = string.Empty;
         KeepaApiKey = string.Empty;
+        EtsyApiKey = string.Empty;
+        DiscogsToken = string.Empty;
         CredentialStatus = "Zugangsdaten gespeichert.";
     }
 

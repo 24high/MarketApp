@@ -1,0 +1,8 @@
+{
+  "_comment": "ACHTUNG: keine aufgezeichnete Antwort. Ohne Discogs-Token konnte keine echte Antwort geholt werden. Nachgebildet ist die dokumentierte Struktur von /database/search.",
+  "pagination": { "items": 2, "per_page": 20 },
+  "results": [
+    { "id": 249504, "title": "Nirvana - Nevermind", "type": "release", "year": "1991", "barcode": ["0 7599-24425-2 4"] },
+    { "id": 1387133, "title": "Nirvana - In Utero", "type": "release", "year": "1993", "barcode": [] }
+  ]
+}

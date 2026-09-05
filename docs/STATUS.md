@@ -20,13 +20,14 @@ Die Anwendung ist vollständig bedienbar und wurde gegen echte Marktplätze betr
 | 8 Oberfläche | Dashboard, Watches mit Gruppen, geteilte Chancenseite, Tray-Betrieb |
 | 9 Arbitrage | Marktpaar-Matrix, Zustandsabschlag, Produktabgleich über Suchen |
 | 10 Discovery | Sweeps, Preisanomalie, Signalwörter, Preissturz, Feedback |
-| 11 Adapter | Vinted, willhaben und Hood live, eBay über die Browse API, Amazon über Keepa |
+| 11 Adapter | live: Kleinanzeigen, Vinted, willhaben, Hood, refurbed, booklooker; mit Schlüssel: eBay, Amazon, Etsy, Discogs |
 | 12 Verpackung | selbstenthaltendes Paket, Ersteinrichtungs-Assistent, Einstellungen |
 
 **Zuletzt verifiziert:** 252 Tests grün, `dotnet build --warnaserror` ohne Warnung,
 `dotnet format --verify-no-changes` sauber, veröffentlichtes Linux-Paket (48 MB) gestartet.
 
-**Echter Betrieb:** Kleinanzeigen 125–134 Treffer je Suche, Vinted 96, willhaben 90, Hood 45.
+**Echter Betrieb:** Kleinanzeigen 125–134 Treffer je Suche, Vinted 96, willhaben 90, Hood 45,
+refurbed 16, booklooker 20.
 idealo meldet sich korrekt als blockiert statt als leerer Markt. Die Gruppierung
 trennt auf echten Daten Plattformen sauber (Ocarina of Time: 3DS ≈ 37 €, N64 ≈ 72–81 €,
 GameCube ≈ 53 €, Manga ≈ 19 €) und hält Zubehör und Konvolute heraus.

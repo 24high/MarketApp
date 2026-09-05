@@ -85,8 +85,12 @@ wo keiner verfügbar ist, in eine AES-GCM-verschlüsselte Datei mit Schlüsselda
 | Hood.de | läuft (POST-Suche, schema.org inklusive EAN) |
 | eBay | **mit Zugangsdaten über die Browse API** — Auktionen mit Endzeit und Gebotszahl; ohne Zugangsdaten Rückfall auf die öffentlichen Seiten, die eBay mit 403 abweist |
 | Amazon | über Keepa, benötigt einen kostenpflichtigen Schlüssel |
+| refurbed | läuft (Trefferseite unter `/search/2/`, Neupreis als Obergrenze) |
+| booklooker | läuft (Angebotsseiten mit Preis, Zustand und ISBN) |
+| Etsy | offizielle API, **benötigt einen kostenlosen Anwendungsschlüssel** |
+| Discogs | offizielle API, **benötigt ein Token**; liefert den günstigsten angebotenen Preis je Release |
 | idealo | Adapter vorhanden, idealo.de sperrt jeden Zugriff mit 403 |
-| Ricardo, Booklooker, Momox, Rakuten, Catawiki, Etsy, Discogs, Refurbed, Back Market | registriert, mit Begründung abgeschaltet |
+| Ricardo, Momox, Rakuten, Catawiki, Back Market | nicht möglich, siehe `docs/ENTSCHEIDUNGEN.md` |
 
 ### eBay-Zugang einrichten
 1. Auf [developer.ebay.com](https://developer.ebay.com) kostenlos registrieren und einen
