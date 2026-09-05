@@ -242,3 +242,35 @@ gilt. Zwei parallele Läufe derselben Suche kollidierten auf dem Eindeutigkeitsi
 Build nach `bin/Debug/net8.0/<rid>/`. Wer danach den gewohnten Pfad startet, testet stillschweigend
 einen alten Stand — genau das ist hier zweimal passiert. `publish.sh` übergibt die Eigenschaften jetzt
 als Parameter.
+
+## Nachtrag: eBay-Zugang, Hood und idealo
+
+**eBay bekommt zwei Backends, die Zugangsdaten entscheiden.** Liegt eine App-ID im Schlüsselspeicher,
+läuft die Browse API; sonst der HTML-Pfad, den ebay.de mit 403 abweist. Der Umweg ist die Mühe wert:
+die API liefert `itemEndDate` und `bidCount`, und erst damit lässt sich ein Verkauf **entscheiden**
+statt schätzen — auf allen anderen Märkten bleibt „das Inserat ist weg" die beste verfügbare Näherung.
+Verkaufte Artikel selbst liefert die Browse API nicht; dafür bräuchte es die Marketplace Insights API,
+die eBay gesondert freischaltet.
+
+**Das Token wird eine Minute vor Ablauf erneuert**, nicht erst nach einem 401. Ein Token, das mitten im
+Crawl ausläuft, kostet die gerade geholte Seite, und eBay zählt den fehlgeschlagenen Aufruf trotzdem
+gegen das Kontingent.
+
+**Der Verbindungstest steht im Assistenten und in den Einstellungen.** Ein Tippfehler in der App-ID
+soll dort auffallen und nicht drei Stunden später im Log.
+
+**Hood.de ist umgesetzt, obwohl die Suche nur als POST existiert.** Die Trefferseite trägt vollständige
+schema.org-Auszeichnung inklusive `gtin` und `mpn`. Identifier schlagen jede Titelheuristik, deshalb ist
+Hood für den Marktvergleich mehr wert, als sein Volumen vermuten lässt. Dafür hat `IHttpFetcher` eine
+`PostFormAsync`-Methode bekommen — mit denselben Rate-Limits und demselben Circuit Breaker wie GET.
+
+**idealo ist gebaut, aber ungeprüft.** idealo.de antwortet auf jedem Pfad mit 403, auch auf der
+Startseite. Der Parser liest die strukturierten Daten (JSON-LD, ersatzweise Microdata), die die Seite
+für Suchmaschinen ausliefert; die Fixture dahinter ist **nachgebildet, nicht aufgezeichnet**. Im Betrieb
+meldet sich der Adapter als blockiert. Der Nutzen wäre der Neupreis als Obergrenze für jedes
+Gebrauchtangebot — sobald der Zugriff möglich ist.
+
+**Geplante Adapter erzeugen keine Crawl-Läufe mehr**, und ein *abgeschalteter* Adapter gilt nicht mehr
+als vollständiger Lauf. Beides fiel im Betrieb auf: eine Watch ohne explizite Zielmärkte legte für jeden
+Platzhalter einen Lauf an, und ein abgeschalteter Adapter hätte über die Verschwundenprüfung sämtliche
+gespeicherten Angebote seines Marktes zu Verkäufen erklärt.

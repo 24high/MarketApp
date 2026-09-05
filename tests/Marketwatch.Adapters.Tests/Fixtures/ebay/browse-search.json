@@ -1,0 +1,48 @@
+{
+  "_comment": "ACHTUNG: keine aufgezeichnete Antwort. Ohne eBay-Zugangsdaten konnte keine echte Antwort geholt werden. Nachgebildet ist die dokumentierte Struktur der Browse API (item_summary/search): itemSummaries mit itemId, legacyItemId, title, price, shippingOptions, conditionId, buyingOptions, itemEndDate, bidCount.",
+  "href": "https://api.ebay.com/buy/browse/v1/item_summary/search?q=zelda",
+  "total": 1873,
+  "limit": 3,
+  "offset": 0,
+  "itemSummaries": [
+    {
+      "itemId": "v1|145678901234|0",
+      "legacyItemId": "145678901234",
+      "title": "The Legend of Zelda Ocarina of Time - Nintendo 64 N64 - PAL - CIB",
+      "price": { "value": "89.00", "currency": "EUR" },
+      "condition": "Gebraucht",
+      "conditionId": "3000",
+      "itemWebUrl": "https://www.ebay.de/itm/145678901234",
+      "seller": { "username": "retro-store-de", "feedbackPercentage": "99.8" },
+      "shippingOptions": [ { "shippingCost": { "value": "4.99", "currency": "EUR" } } ],
+      "buyingOptions": [ "FIXED_PRICE" ],
+      "itemLocation": { "postalCode": "50667", "country": "DE" },
+      "gtin": [ "0045496870102" ]
+    },
+    {
+      "itemId": "v1|155678901240|0",
+      "legacyItemId": "155678901240",
+      "title": "Zelda Ocarina of Time N64 OVP mit Anleitung",
+      "price": { "value": "65.00", "currency": "EUR" },
+      "currentBidPrice": { "value": "65.00", "currency": "EUR" },
+      "conditionId": "3000",
+      "itemWebUrl": "https://www.ebay.de/itm/155678901240",
+      "shippingOptions": [ { "shippingCost": { "value": "4.50", "currency": "EUR" } } ],
+      "buyingOptions": [ "AUCTION" ],
+      "bidCount": 3,
+      "itemEndDate": "2026-09-06T18:30:00.000Z",
+      "itemLocation": { "postalCode": "10115", "country": "DE" }
+    },
+    {
+      "itemId": "v1|145678901236|0",
+      "legacyItemId": "145678901236",
+      "title": "Zelda Ocarina of Time Master Quest - GameCube - refurbished",
+      "price": { "value": "129.99", "currency": "EUR" },
+      "conditionId": "2000",
+      "itemWebUrl": "https://www.ebay.de/itm/145678901236",
+      "shippingOptions": [ { "shippingType": "Abholung" } ],
+      "buyingOptions": [ "FIXED_PRICE" ],
+      "itemLocation": { "country": "AT" }
+    }
+  ]
+}

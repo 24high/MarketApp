@@ -22,6 +22,9 @@ public static class Marketplaces
     public const string Willhaben = "willhaben";
     public const string Ricardo = "ricardo";
 
+    /// <summary>Price comparison site; supplies the price of the same product when bought new.</summary>
+    public const string Idealo = "idealo";
+
     /// <summary>Marketplaces an adapter exists or is planned for, in the order they are rolled out.</summary>
     public static IReadOnlyList<string> All { get; } =
     [
@@ -40,5 +43,6 @@ public static class Marketplaces
         Backmarket,
         Willhaben,
         Ricardo,
+        Idealo,
     ];
 }

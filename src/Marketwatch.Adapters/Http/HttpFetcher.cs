@@ -12,10 +12,35 @@ public sealed class HttpFetcher(
     RobotsStatusProbe robotsProbe,
     ILogger<HttpFetcher> logger) : IHttpFetcher
 {
-    public async Task<FetchResult> GetStringAsync(
+    public Task<FetchResult> GetStringAsync(
         string marketplace,
         Uri uri,
         RateLimitPolicy rateLimit,
+        CancellationToken cancellationToken) =>
+        SendAsync(marketplace, uri, rateLimit, request: null, cancellationToken);
+
+    public Task<FetchResult> PostFormAsync(
+        string marketplace,
+        Uri uri,
+        IReadOnlyList<KeyValuePair<string, string>> form,
+        RateLimitPolicy rateLimit,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+
+        return SendAsync(
+            marketplace,
+            uri,
+            rateLimit,
+            () => new HttpRequestMessage(HttpMethod.Post, uri) { Content = new FormUrlEncodedContent(form) },
+            cancellationToken);
+    }
+
+    private async Task<FetchResult> SendAsync(
+        string marketplace,
+        Uri uri,
+        RateLimitPolicy rateLimit,
+        Func<HttpRequestMessage>? request,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(uri);
@@ -32,8 +57,9 @@ public sealed class HttpFetcher(
         try
         {
             using HttpClient client = httpClientFactory.CreateClient(HttpClientNames.Marketplace);
+            using HttpRequestMessage httpRequest = request?.Invoke() ?? new HttpRequestMessage(HttpMethod.Get, uri);
             using HttpResponseMessage response = await client
-                .GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                .SendAsync(httpRequest, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
                 .ConfigureAwait(false);
 
             if (response.IsSuccessStatusCode)

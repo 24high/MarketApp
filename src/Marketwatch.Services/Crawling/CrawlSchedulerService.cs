@@ -17,13 +17,20 @@ public sealed class CrawlSchedulerService(
     IWatchRepository watchRepository,
     ICrawlQueue queue,
     IEnumerable<IMarketplaceAdapter> adapters,
+    IAdapterHealthMonitor healthMonitor,
     TimeProvider timeProvider,
     IOptions<MarketwatchOptions> options,
     ILogger<CrawlSchedulerService> logger) : BackgroundService
 {
     private static readonly TimeSpan TickInterval = TimeSpan.FromMinutes(1);
 
-    private readonly string[] _availableMarketplaces = [.. adapters.Select(adapter => adapter.Key)];
+    /// <summary>
+    /// Marketplaces that can actually be crawled. Adapters that are only registered to explain why they
+    /// are unavailable have no result capacity and are filtered out here — otherwise every watch without
+    /// explicit targets would produce a crawl run per placeholder.
+    /// </summary>
+    private readonly string[] _availableMarketplaces =
+        [.. adapters.Where(adapter => adapter.Capabilities.MaxResultsPerSearch > 0).Select(adapter => adapter.Key)];
 
     private bool _isFirstTick = true;
 
@@ -116,6 +123,9 @@ public sealed class CrawlSchedulerService(
         return requested
             .Where(marketplace => _availableMarketplaces.Contains(marketplace, StringComparer.Ordinal))
             .Where(marketplace => enabled.Count == 0 || enabled.Contains(marketplace, StringComparer.Ordinal))
+
+            // A paused or switched-off marketplace is not queued at all; the health monitor decides.
+            .Where(healthMonitor.IsAvailable)
             .Where(marketplace => options.Value.LegalMode != LegalMode.ApiOnly
                 || adapters.Any(adapter =>
                     string.Equals(adapter.Key, marketplace, StringComparison.Ordinal)

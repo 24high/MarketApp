@@ -70,6 +70,17 @@
         <TextBlock Text="Zugangsdaten" Classes="h1" />
         <TextBlock Classes="muted"
                    Text="Schlüssel werden im Schlüsselspeicher des Betriebssystems abgelegt (Windows DPAPI, macOS-Schlüsselbund, libsecret) — niemals in einer Konfigurationsdatei." />
+        <TextBlock Text="eBay App-ID (Client ID)" />
+        <TextBox Text="{Binding EbayClientId}" Width="420" HorizontalAlignment="Left" />
+        <TextBlock Text="eBay Client Secret" />
+        <TextBox Text="{Binding EbayClientSecret}" PasswordChar="•" Width="420" HorizontalAlignment="Left" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="Verbindung testen" Command="{Binding TestEbayCommand}" />
+          <TextBlock Text="{Binding EbayStatus}" Classes="muted" VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="Mit eBay-Zugang laufen Auktionen mit echter Endzeit und Gebotszahl ein — die einzige Quelle in dieser Anwendung, aus der sich ein Verkauf sicher ableiten lässt. Die Registrierung als eBay-Developer ist kostenlos." />
+
         <TextBlock Text="Keepa-API-Schlüssel (für Amazon-Referenzpreise, optional)" />
         <TextBox Text="{Binding KeepaApiKey}" PasswordChar="•" Width="420" HorizontalAlignment="Left" />
         <CheckBox Content="Discovery aktivieren (sucht auch außerhalb deiner Suchbegriffe)"

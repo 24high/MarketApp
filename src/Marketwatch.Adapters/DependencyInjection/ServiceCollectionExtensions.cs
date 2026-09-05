@@ -2,7 +2,9 @@ using System.Net;
 using Marketwatch.Adapters.Amazon;
 using Marketwatch.Adapters.Ebay;
 using Marketwatch.Adapters.Health;
+using Marketwatch.Adapters.Hood;
 using Marketwatch.Adapters.Http;
+using Marketwatch.Adapters.Idealo;
 using Marketwatch.Adapters.Kleinanzeigen;
 using Marketwatch.Adapters.Planned;
 using Marketwatch.Adapters.Robots;
@@ -76,17 +78,26 @@ public static class ServiceCollectionExtensions
                     .AddTimeout(TimeSpan.FromSeconds(25));
             });
 
+        services.AddSingleton<EbayCredentialStore>();
+        services.AddSingleton<EbayTokenProvider>();
+        services.AddSingleton<EbayBrowseApiClient>();
+
         services.AddSingleton<KleinanzeigenAdapter>();
         services.AddSingleton<EbayHtmlAdapter>();
+        services.AddSingleton<EbayAdapter>();
         services.AddSingleton<VintedAdapter>();
         services.AddSingleton<WillhabenAdapter>();
         services.AddSingleton<AmazonKeepaAdapter>();
+        services.AddSingleton<HoodAdapter>();
+        services.AddSingleton<IdealoAdapter>();
 
         RegisterAdapter<KleinanzeigenAdapter>(services, Marketplaces.EbayKleinanzeigen);
-        RegisterAdapter<EbayHtmlAdapter>(services, Marketplaces.Ebay);
+        RegisterAdapter<EbayAdapter>(services, Marketplaces.Ebay);
         RegisterAdapter<VintedAdapter>(services, Marketplaces.Vinted);
         RegisterAdapter<WillhabenAdapter>(services, Marketplaces.Willhaben);
         RegisterAdapter<AmazonKeepaAdapter>(services, Marketplaces.Amazon);
+        RegisterAdapter<HoodAdapter>(services, Marketplaces.Hood);
+        RegisterAdapter<IdealoAdapter>(services, Marketplaces.Idealo);
 
         RegisterPlannedAdapters(services);
 
@@ -101,7 +112,6 @@ public static class ServiceCollectionExtensions
     {
         (string Key, string Name, string Reason)[] planned =
         [
-            (Marketplaces.Hood, "Hood.de", "Suche läuft nur über ein POST-Formular; kein stabiler Abrufpfad."),
             (Marketplaces.Ricardo, "Ricardo (CH)", "ricardo.ch beantwortet Anfragen dieser Art mit HTTP 403."),
             (Marketplaces.Booklooker, "Booklooker", "Preise stehen nicht im ausgelieferten HTML; Adapter offen."),
             (Marketplaces.Momox, "Momox", "Ankaufspreise nur über die App-API, kein öffentlicher Endpunkt."),

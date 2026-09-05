@@ -123,7 +123,10 @@ public sealed class CrawlExecutor(
                 priceChanges += changes;
             }
 
-            completed = healthMonitor.GetSnapshot(adapter.Key).State != AdapterHealthState.Blocked;
+            // Blocked and disabled both mean the crawl saw nothing of the market. Treating either as a
+            // complete run would let the disappearance check turn every stored listing into a sale.
+            completed = healthMonitor.GetSnapshot(adapter.Key).State
+                is not (AdapterHealthState.Blocked or AdapterHealthState.Disabled);
         }
         catch (OperationCanceledException)
         {

@@ -72,9 +72,23 @@ wo keiner verfügbar ist, in eine AES-GCM-verschlüsselte Datei mit Schlüsselda
 | Kleinanzeigen | läuft (HTML) |
 | Vinted | läuft (HTML, Käuferschutz als Zusatzkosten) |
 | willhaben (AT) | läuft (strukturierte Daten) |
-| eBay | Parser vorhanden, ebay.de antwortet mit HTTP 403 |
+| Hood.de | läuft (POST-Suche, schema.org inklusive EAN) |
+| eBay | **mit Zugangsdaten über die Browse API** — Auktionen mit Endzeit und Gebotszahl; ohne Zugangsdaten Rückfall auf die öffentlichen Seiten, die eBay mit 403 abweist |
 | Amazon | über Keepa, benötigt einen kostenpflichtigen Schlüssel |
-| Hood, Ricardo, Booklooker, Momox, Rakuten, Catawiki, Etsy, Discogs, Refurbed, Back Market | registriert, mit Begründung abgeschaltet |
+| idealo | Adapter vorhanden, idealo.de sperrt jeden Zugriff mit 403 |
+| Ricardo, Booklooker, Momox, Rakuten, Catawiki, Etsy, Discogs, Refurbed, Back Market | registriert, mit Begründung abgeschaltet |
+
+### eBay-Zugang einrichten
+1. Auf [developer.ebay.com](https://developer.ebay.com) kostenlos registrieren und einen
+   Produktionsschlüssel („App-ID" / Client ID und Client Secret) erzeugen.
+2. In der Anwendung unter **Einstellungen → Zugangsdaten** eintragen und **eBay-Verbindung testen**
+   klicken; der Test holt sofort ein Token und meldet Erfolg oder den Fehler von eBay.
+3. Die Schlüssel landen im Schlüsselspeicher des Systems, nie in einer Konfigurationsdatei.
+
+Mit Zugang liefert eBay Auktionen mit echter Endzeit und Gebotszahl. Das ist die einzige Quelle in
+dieser Anwendung, aus der sich ein Verkauf sicher ableiten lässt — auf allen anderen Märkten bleibt
+„verschwunden" die beste verfügbare Näherung. Verkaufte Artikel selbst (Marketplace Insights API) sind
+davon nicht abgedeckt; die muss eBay gesondert freischalten.
 
 ## Dokumentation
 - `docs/METHODIK.md` — Gruppierung, Verkaufserkennung, Zensierung, Statistik, Marge, Score, Arbitrage

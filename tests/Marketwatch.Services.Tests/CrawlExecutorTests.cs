@@ -97,6 +97,30 @@ public sealed class CrawlExecutorTests
     }
 
     [Fact]
+    public async Task A_disabled_adapter_never_counts_as_a_complete_crawl()
+    {
+        // A marketplace that is switched off saw nothing of the market. Counting its empty run as
+        // complete would let the disappearance check turn every stored listing into a sale.
+        await using TestHarness harness = await TestHarness.CreateAsync(Now);
+        long watchId = await harness.AddWatchAsync();
+        CrawlWorkItem work = new(watchId, Marketplaces.EbayKleinanzeigen, CrawlTrigger.Scheduled);
+
+        harness.Adapter.Results.AddRange([TestListings.Classified("1", 4999), TestListings.Classified("2", 3500)]);
+        await harness.Executor.ExecuteAsync(work, CancellationToken.None);
+
+        harness.Time.Advance(TimeSpan.FromHours(1));
+        harness.Adapter.Results.Clear();
+        harness.Health.State = AdapterHealthState.Disabled;
+
+        CrawlOutcome outcome = await harness.Executor.ExecuteAsync(work, CancellationToken.None);
+
+        outcome.DisappearedCount.Should().Be(0);
+
+        await using MarketwatchDbContext context = harness.CreateDbContext();
+        (await context.Listings.CountAsync(listing => listing.Outcome == Outcome.Sold)).Should().Be(0);
+    }
+
+    [Fact]
     public async Task A_failing_crawl_is_recorded_and_leaves_the_data_untouched()
     {
         await using TestHarness harness = await TestHarness.CreateAsync(Now);

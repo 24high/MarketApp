@@ -23,4 +23,15 @@ public interface IHttpFetcher
         Uri uri,
         RateLimitPolicy rateLimit,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Submits a form. Needed for marketplaces whose search has no addressable URL — Hood only answers
+    /// a POST against its start page.
+    /// </summary>
+    Task<FetchResult> PostFormAsync(
+        string marketplace,
+        Uri uri,
+        IReadOnlyList<KeyValuePair<string, string>> form,
+        RateLimitPolicy rateLimit,
+        CancellationToken cancellationToken);
 }

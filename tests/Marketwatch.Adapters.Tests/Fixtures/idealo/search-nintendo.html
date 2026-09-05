@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>nintendo switch | idealo — Fixture</title>
+<!--
+  ACHTUNG: Diese Datei ist KEINE aufgezeichnete Antwort.
+  idealo.de beantwortet Anfragen von dieser Maschine mit HTTP 403 auf jedem Pfad, auch auf der
+  Startseite. Nachgebildet ist die strukturierte Auszeichnung, die die Seite fuer Suchmaschinen
+  ausliefert: JSON-LD mit ItemList/Product/AggregateOffer sowie schema.org-Microdata als Rueckfall.
+  Der Test darauf beweist, dass der Parser diese Strukturen liest - nicht, dass idealo sie so ausliefert.
+-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "Product",
+        "name": "Nintendo Switch OLED weiß",
+        "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/200861234.html",
+        "sku": "200861234",
+        "gtin13": "0045496453435",
+        "mpn": "10007454",
+        "offers": {
+          "@type": "AggregateOffer",
+          "lowPrice": "299.00",
+          "highPrice": "349.99",
+          "priceCurrency": "EUR",
+          "offerCount": 42
+        }
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "Product",
+        "name": "Nintendo Switch Lite türkis",
+        "url": "https://www.idealo.de/preisvergleich/OffersOfProduct/195744321.html",
+        "sku": "195744321",
+        "gtin13": "0045496452681",
+        "offers": {
+          "@type": "AggregateOffer",
+          "lowPrice": "189.00",
+          "priceCurrency": "EUR"
+        }
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+  <!-- Rueckfallebene: dieselben Daten als Microdata -->
+  <div itemscope itemtype="https://schema.org/Product">
+    <meta itemprop="sku" content="200861234">
+    <meta itemprop="gtin13" content="0045496453435">
+    <span itemprop="name">Nintendo Switch OLED weiß</span>
+    <a itemprop="url" href="/preisvergleich/OffersOfProduct/200861234.html">Angebote</a>
+    <div itemprop="offers" itemscope itemtype="https://schema.org/AggregateOffer">
+      <meta itemprop="price" content="299.00">
+      <meta itemprop="priceCurrency" content="EUR">
+    </div>
+  </div>
+</body>
+</html>

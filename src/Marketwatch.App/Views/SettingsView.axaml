@@ -20,6 +20,35 @@
         </StackPanel>
       </Border>
 
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Zugangsdaten" FontWeight="SemiBold" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="{Binding SecretStoreDescription, StringFormat='Ablage: {0}. Zugangsdaten stehen nie in einer Konfigurationsdatei.'}" />
+
+          <TextBlock Text="eBay App-ID (Client ID)" />
+          <TextBox Text="{Binding EbayClientId}" Width="460" HorizontalAlignment="Left" />
+
+          <TextBlock Text="eBay Client Secret (leer lassen = unverändert)" />
+          <TextBox Text="{Binding EbayClientSecret}" PasswordChar="•" Width="460" HorizontalAlignment="Left" />
+
+          <CheckBox Content="Sandbox statt Produktivumgebung" IsChecked="{Binding EbayUseSandbox}" />
+
+          <TextBlock Text="Keepa-API-Schlüssel für Amazon-Referenzpreise (optional)" />
+          <TextBox Text="{Binding KeepaApiKey}" PasswordChar="•" Width="460" HorizontalAlignment="Left" />
+
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Speichern" Command="{Binding SaveCredentialsCommand}" />
+            <Button Content="eBay-Verbindung testen" Command="{Binding TestEbayConnectionCommand}" />
+            <Button Content="eBay-Zugang entfernen" Command="{Binding ClearEbayCredentialsCommand}" />
+          </StackPanel>
+
+          <TextBlock Text="{Binding CredentialStatus}" Classes="muted" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Mit hinterlegtem Zugang läuft eBay über die Browse API — das ist der einzige Weg zu Auktionen mit echter Endzeit und Gebotszahl. Ohne Zugang versucht die Anwendung die öffentlichen Seiten, die eBay in der Regel mit 403 abweist." />
+        </StackPanel>
+      </Border>
+
       <TextBlock Text="Gebührenprofile" Classes="h2" />
       <TextBlock Classes="muted" TextWrapping="Wrap"
                  Text="Die vorbelegten Sätze sind Schätzwerte, keine geprüften Tarife. Vor dem ersten echten Einkauf gegen die aktuellen Preislisten prüfen — eine Marge auf geratener Provision ist wertlos." />

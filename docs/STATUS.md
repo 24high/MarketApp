@@ -20,13 +20,14 @@ Die Anwendung ist vollständig bedienbar und wurde gegen echte Marktplätze betr
 | 8 Oberfläche | Dashboard, Watches mit Gruppen, geteilte Chancenseite, Tray-Betrieb |
 | 9 Arbitrage | Marktpaar-Matrix, Zustandsabschlag, Produktabgleich über Suchen |
 | 10 Discovery | Sweeps, Preisanomalie, Signalwörter, Preissturz, Feedback |
-| 11 Adapter | Vinted und willhaben live, Amazon über Keepa, zehn begründete Absagen |
+| 11 Adapter | Vinted, willhaben und Hood live, eBay über die Browse API, Amazon über Keepa |
 | 12 Verpackung | selbstenthaltendes Paket, Ersteinrichtungs-Assistent, Einstellungen |
 
 **Zuletzt verifiziert:** 252 Tests grün, `dotnet build --warnaserror` ohne Warnung,
 `dotnet format --verify-no-changes` sauber, veröffentlichtes Linux-Paket (48 MB) gestartet.
 
-**Echter Betrieb:** Kleinanzeigen 125–134 Treffer je Suche, Vinted 96, willhaben 90. Die Gruppierung
+**Echter Betrieb:** Kleinanzeigen 125–134 Treffer je Suche, Vinted 96, willhaben 90, Hood 45.
+idealo meldet sich korrekt als blockiert statt als leerer Markt. Die Gruppierung
 trennt auf echten Daten Plattformen sauber (Ocarina of Time: 3DS ≈ 37 €, N64 ≈ 72–81 €,
 GameCube ≈ 53 €, Manga ≈ 19 €) und hält Zubehör und Konvolute heraus.
 
@@ -53,9 +54,12 @@ Diese vier hat erst das Starten der Anwendung gezeigt — jeder hat jetzt einen 
   noch keine einzige Chance in der Liste — das ist korrekt und kein Fehler. Belastbar wird die
   Verkaufsseite nach einigen Tagen Beobachtung. Der einzige Markt mit harten Verkaufsdaten wäre eBay,
   und der blockt.
-- **eBay antwortet mit HTTP 403.** Der Parser existiert und ist gegen die dokumentierte Struktur
-  getestet, die Fixtures sind aber **nachgebildet, nicht aufgezeichnet**. Solange die Sperre besteht,
-  meldet sich der Adapter als blockiert.
+- **eBay braucht Zugangsdaten.** Ohne App-ID läuft der HTML-Pfad, den ebay.de mit 403 abweist. Mit
+  Zugangsdaten läuft die Browse API; der Tokenfluss ist vollständig offline getestet, die Antwortstruktur
+  dagegen **nachgebildet, nicht aufgezeichnet** — ohne Schlüssel ließ sich keine echte Antwort holen.
+  Sobald du einen Schlüssel einträgst, sollte der erste Crawl kurz gegengeprüft werden.
+- **idealo ist ungeprüft.** idealo.de sperrt jeden Zugriff mit 403, auch die Startseite. Der Parser liest
+  JSON-LD und Microdata, die Fixture ist nachgebildet. Der Adapter meldet sich im Betrieb als blockiert.
 - **Gebühren- und Versandwerte sind Schätzwerte** und im Feld `Notes` als solche markiert. Vor dem
   ersten echten Einkauf gegen die aktuellen Preislisten prüfen.
 - **Die Gruppierung trennt gelegentlich zu fein.** Auf echten Daten entstanden zwei N64-Gruppen für

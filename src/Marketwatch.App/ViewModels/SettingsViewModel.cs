@@ -1,6 +1,9 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Marketwatch.Adapters.Amazon;
+using Marketwatch.Adapters.Ebay;
+using Marketwatch.Adapters.Secrets;
 using Marketwatch.App.Services;
 using Marketwatch.Core.Adapters;
 using Marketwatch.Core.Configuration;
@@ -23,6 +26,9 @@ public sealed partial class SettingsViewModel(
     IAdapterHealthMonitor healthMonitor,
     IOptions<MarketwatchOptions> options,
     UiStateService uiState,
+    EbayCredentialStore ebayCredentials,
+    EbayTokenProvider ebayTokens,
+    ISecretStore secretStore,
     TimeProvider timeProvider) : ViewModelBase, IPageViewModel
 {
     [ObservableProperty]
@@ -37,6 +43,21 @@ public sealed partial class SettingsViewModel(
     [ObservableProperty]
     private bool _minimizeToTray = true;
 
+    [ObservableProperty]
+    private string _ebayClientId = string.Empty;
+
+    [ObservableProperty]
+    private string _ebayClientSecret = string.Empty;
+
+    [ObservableProperty]
+    private bool _ebayUseSandbox;
+
+    [ObservableProperty]
+    private string _keepaApiKey = string.Empty;
+
+    [ObservableProperty]
+    private string _credentialStatus = string.Empty;
+
     public string PageKey => "settings";
 
     public string Title => "Einstellungen";
@@ -50,6 +71,9 @@ public sealed partial class SettingsViewModel(
     public string DatabasePath { get; } = AppPaths.DatabaseFilePath;
 
     public string LogDirectory { get; } = AppPaths.LogDirectory;
+
+    /// <summary>Where the credentials actually end up — worth showing, since it differs per platform.</summary>
+    public string SecretStoreDescription => secretStore.Description;
 
     public LegalMode LegalMode => options.Value.LegalMode;
 
@@ -67,6 +91,18 @@ public sealed partial class SettingsViewModel(
         try
         {
             MinimizeToTray = uiState.State.MinimizeToTray;
+
+            EbayCredentials? credentials = await ebayCredentials.LoadAsync(cancellationToken).ConfigureAwait(true);
+            EbayClientId = credentials?.ClientId ?? string.Empty;
+
+            // The secret itself is never read back into the form; an empty field means "unchanged".
+            EbayClientSecret = string.Empty;
+            EbayUseSandbox = credentials?.UseSandbox ?? false;
+            KeepaApiKey = string.Empty;
+
+            CredentialStatus = credentials is null
+                ? "Kein eBay-Zugang hinterlegt — eBay läuft dann über die öffentlichen Seiten und wird dort in der Regel blockiert."
+                : "eBay-Zugang hinterlegt. Ohne neue Eingabe bleibt das Secret unverändert.";
 
             await using MarketwatchDbContext context =
                 await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(true);
@@ -143,6 +179,75 @@ public sealed partial class SettingsViewModel(
 
         StatusMessage = "Gebührenprofil gespeichert. Es wird ab jetzt nicht mehr überschrieben.";
         await RefreshAsync(cancellationToken).ConfigureAwait(true);
+    }
+
+    /// <summary>Stores the credentials in the platform key store, never in a settings file.</summary>
+    [RelayCommand]
+    public async Task SaveCredentialsAsync(CancellationToken cancellationToken)
+    {
+        if (!string.IsNullOrWhiteSpace(EbayClientId))
+        {
+            EbayCredentials? existing = await ebayCredentials.LoadAsync(cancellationToken).ConfigureAwait(true);
+
+            string secret = string.IsNullOrWhiteSpace(EbayClientSecret)
+                ? existing?.ClientSecret ?? string.Empty
+                : EbayClientSecret;
+
+            if (string.IsNullOrWhiteSpace(secret))
+            {
+                CredentialStatus = "Bitte auch das Client Secret eingeben.";
+                return;
+            }
+
+            await ebayCredentials
+                .SaveAsync(new EbayCredentials(EbayClientId, secret, EbayUseSandbox), cancellationToken)
+                .ConfigureAwait(true);
+        }
+
+        if (!string.IsNullOrWhiteSpace(KeepaApiKey))
+        {
+            await secretStore
+                .SetAsync(AmazonKeepaAdapter.SecretKey, KeepaApiKey.Trim(), cancellationToken)
+                .ConfigureAwait(true);
+        }
+
+        EbayClientSecret = string.Empty;
+        KeepaApiKey = string.Empty;
+        CredentialStatus = "Zugangsdaten gespeichert.";
+    }
+
+    /// <summary>Asks eBay for a token, so a typo is found here and not three hours later in the log.</summary>
+    [RelayCommand]
+    public async Task TestEbayConnectionAsync(CancellationToken cancellationToken)
+    {
+        EbayCredentials? stored = await ebayCredentials.LoadAsync(cancellationToken).ConfigureAwait(true);
+
+        string clientId = string.IsNullOrWhiteSpace(EbayClientId) ? stored?.ClientId ?? string.Empty : EbayClientId;
+        string secret = string.IsNullOrWhiteSpace(EbayClientSecret) ? stored?.ClientSecret ?? string.Empty : EbayClientSecret;
+
+        if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(secret))
+        {
+            CredentialStatus = "Für den Test werden App-ID und Client Secret benötigt.";
+            return;
+        }
+
+        CredentialStatus = "Verbindung wird geprüft …";
+
+        EbayConnectionResult result = await ebayTokens
+            .TestAsync(new EbayCredentials(clientId, secret, EbayUseSandbox), cancellationToken)
+            .ConfigureAwait(true);
+
+        CredentialStatus = result.Message;
+    }
+
+    [RelayCommand]
+    public async Task ClearEbayCredentialsAsync(CancellationToken cancellationToken)
+    {
+        await ebayCredentials.ClearAsync(cancellationToken).ConfigureAwait(true);
+
+        EbayClientId = string.Empty;
+        EbayClientSecret = string.Empty;
+        CredentialStatus = "eBay-Zugang entfernt.";
     }
 
     partial void OnMinimizeToTrayChanged(bool value)

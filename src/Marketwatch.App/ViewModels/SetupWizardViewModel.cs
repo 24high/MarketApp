@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Marketwatch.Adapters.Amazon;
+using Marketwatch.Adapters.Ebay;
 using Marketwatch.Adapters.Secrets;
 using Marketwatch.App.Services;
 using Marketwatch.Core.Adapters;
@@ -21,6 +22,8 @@ namespace Marketwatch.App.ViewModels;
 public sealed partial class SetupWizardViewModel(
     UserSettingsService settings,
     ISecretStore secretStore,
+    EbayCredentialStore ebayCredentials,
+    EbayTokenProvider ebayTokens,
     IEnumerable<IMarketplaceAdapter> adapters) : ViewModelBase
 {
     [ObservableProperty]
@@ -31,6 +34,15 @@ public sealed partial class SetupWizardViewModel(
 
     [ObservableProperty]
     private bool _allowPublicPages = true;
+
+    [ObservableProperty]
+    private string _ebayClientId = string.Empty;
+
+    [ObservableProperty]
+    private string _ebayClientSecret = string.Empty;
+
+    [ObservableProperty]
+    private string _ebayStatus = string.Empty;
 
     [ObservableProperty]
     private string _keepaApiKey = string.Empty;
@@ -74,6 +86,25 @@ public sealed partial class SetupWizardViewModel(
             "§ 25a UStG Differenzbesteuerung: Umsatzsteuer nur auf die Differenz zwischen Ein- und Verkauf. Der Normalfall im Gebrauchtwarenhandel.",
     };
 
+    /// <summary>Checks the eBay credentials right here, so a typo does not surface hours later.</summary>
+    [RelayCommand]
+    public async Task TestEbayAsync(CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(EbayClientId) || string.IsNullOrWhiteSpace(EbayClientSecret))
+        {
+            EbayStatus = "App-ID und Client Secret werden beide gebraucht.";
+            return;
+        }
+
+        EbayStatus = "Verbindung wird geprüft …";
+
+        EbayConnectionResult result = await ebayTokens
+            .TestAsync(new EbayCredentials(EbayClientId, EbayClientSecret, UseSandbox: false), cancellationToken)
+            .ConfigureAwait(true);
+
+        EbayStatus = result.Message;
+    }
+
     [RelayCommand]
     public void Next() => Step = Math.Min(Step + 1, 3);
 
@@ -107,6 +138,13 @@ public sealed partial class SetupWizardViewModel(
         settings.Set("EnabledMarketplaces", enabled);
 
         // Credentials go to the platform key store, never into the settings file.
+        if (!string.IsNullOrWhiteSpace(EbayClientId) && !string.IsNullOrWhiteSpace(EbayClientSecret))
+        {
+            await ebayCredentials
+                .SaveAsync(new EbayCredentials(EbayClientId, EbayClientSecret, UseSandbox: false), cancellationToken)
+                .ConfigureAwait(true);
+        }
+
         if (!string.IsNullOrWhiteSpace(KeepaApiKey))
         {
             await secretStore.SetAsync(AmazonKeepaAdapter.SecretKey, KeepaApiKey.Trim(), cancellationToken)
