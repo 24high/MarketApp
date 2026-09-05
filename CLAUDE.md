@@ -54,6 +54,8 @@ Shell-Zeile trifft), sonst wird die Binärdatei nicht ersetzt und man testet den
   Sell-Through nie über den Beobachtungshorizont hinaus.
 - **Ein unvollständiger Crawl schließt nichts:** nur ein vollständiger Lauf löst die Verschwundenprüfung
   aus. Sonst erzeugt eine Sperre eine Welle erfundener Verkäufe.
+- **Links aus Marktplatzdaten sind Fremdeingaben.** Vor dem Öffnen wird das Schema geprüft; nur
+  `http`/`https` gehen an den Browser (`UrlOpener`).
 - Kein Test kontaktiert einen echten Marktplatz — Adapter-Tests laufen gegen Fixtures.
 - Scraping-Grenzen: kein Login, keine CAPTCHA-Umgehung, kein automatisiertes Bieten.
 - Code, Bezeichner und Kommentare Englisch; Doku, UI-Texte und Commit-Messages Deutsch.

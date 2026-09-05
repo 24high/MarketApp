@@ -274,3 +274,18 @@ Gebrauchtangebot — sobald der Zugriff möglich ist.
 als vollständiger Lauf. Beides fiel im Betrieb auf: eine Watch ohne explizite Zielmärkte legte für jeden
 Platzhalter einen Lauf an, und ein abgeschalteter Adapter hätte über die Verschwundenprüfung sämtliche
 gespeicherten Angebote seines Marktes zu Verkäufen erklärt.
+
+## Nachtrag: Angebote per Doppelklick öffnen
+
+**Nur `http` und `https` werden an den Browser gereicht.** Jede dieser URLs stammt von einer fremden
+Seite. Einen ungeprüften String an den Öffnen-Mechanismus des Systems zu geben hieße, ein Inserat
+entscheiden zu lassen, was auf dem Rechner startet. Abgelehnte Links werden protokolliert, nicht geöffnet.
+
+**Die Aktivierung hängt an einer Attached Property, nicht an Code-Behind je Ansicht.** Vier Tabellen
+brauchen dasselbe Verhalten; vier Event-Handler in vier Dateien driften auseinander.
+
+**Der Handler ist für bereits behandelte Ereignisse registriert.** Das DataGrid markiert einen
+Doppelklick auf eine Zelle als behandelt — so startet es normalerweise den Bearbeitungsmodus — weshalb
+ein einfaches `+= DoubleTapped` nie feuert. Registriert wird deshalb über `AddHandler` mit
+`handledEventsToo` auf Tunnel- und Bubble-Durchlauf; damit das Ereignis nicht zweimal zählt (Enter
+öffnete zunächst zwei Tabs), setzt der erste Durchlauf `Handled`.

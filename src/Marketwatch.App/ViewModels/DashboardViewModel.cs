@@ -2,12 +2,15 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Marketwatch.App.Services;
 using Marketwatch.Core.Adapters;
 using Marketwatch.Services.Queries;
 
 namespace Marketwatch.App.ViewModels;
 
-public sealed partial class DashboardViewModel(IMarketwatchQueries queries) : ViewModelBase, IPageViewModel
+public sealed partial class DashboardViewModel(
+    IMarketwatchQueries queries,
+    IUrlOpener urlOpener) : ViewModelBase, IPageViewModel
 {
     [ObservableProperty]
     private bool _isBusy;
@@ -44,6 +47,10 @@ public sealed partial class DashboardViewModel(IMarketwatchQueries queries) : Vi
             return troubled.Count == 0 ? string.Empty : string.Join(" · ", troubled);
         }
     }
+
+    /// <summary>Opens the marketplace page of a row; bound to double click and Enter.</summary>
+    [RelayCommand]
+    public Task OpenRowAsync(IOpenableRow? row) => urlOpener.OpenAsync(row?.Url);
 
     [RelayCommand]
     public async Task RefreshAsync(CancellationToken cancellationToken)

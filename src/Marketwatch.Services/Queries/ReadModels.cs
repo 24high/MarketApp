@@ -3,6 +3,12 @@ using Marketwatch.Core.Domain;
 
 namespace Marketwatch.Services.Queries;
 
+/// <summary>A row that points at something on a marketplace and can be opened in a browser.</summary>
+public interface IOpenableRow
+{
+    string Url { get; }
+}
+
 /// <summary>
 /// Read models for the user interface. The view models depend on these records instead of on EF Core
 /// entities, which keeps them instantiable — and therefore testable — without a database.
@@ -90,7 +96,7 @@ public sealed record ListingRow(
     DateTimeOffset? ScheduledEndAt,
     DateTimeOffset? DisappearedAt,
     double GroupConfidence,
-    string Url)
+    string Url) : IOpenableRow
 {
     public long EffectivePriceCents => PriceCents + (ShippingCents ?? 0);
 }
@@ -115,7 +121,7 @@ public sealed record OpportunityRow(
     bool IsDiscovery,
     DateTimeOffset CreatedAt,
     string Url,
-    string CalculationJson)
+    string CalculationJson) : IOpenableRow
 {
     /// <summary>
     /// Profit per euro of capital tied up per day — the figure that actually decides what to buy when

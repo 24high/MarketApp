@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Marketwatch.App.Services;
 using Marketwatch.Services.Grouping;
 using Marketwatch.Services.Queries;
 
@@ -14,7 +15,8 @@ namespace Marketwatch.App.ViewModels;
 /// </summary>
 public sealed partial class WatchDetailViewModel(
     IMarketwatchQueries queries,
-    WatchGroupEditor groupEditor) : ViewModelBase
+    WatchGroupEditor groupEditor,
+    IUrlOpener urlOpener) : ViewModelBase
 {
     private const int PageSize = 100;
 
@@ -63,6 +65,10 @@ public sealed partial class WatchDetailViewModel(
         Watch = watch;
         await RefreshAsync(cancellationToken).ConfigureAwait(true);
     }
+
+    /// <summary>Opens the listing on its marketplace; bound to double click and Enter.</summary>
+    [RelayCommand]
+    public Task OpenRowAsync(IOpenableRow? row) => urlOpener.OpenAsync(row?.Url);
 
     [RelayCommand]
     public async Task RefreshAsync(CancellationToken cancellationToken)

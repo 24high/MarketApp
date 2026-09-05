@@ -20,7 +20,7 @@ public sealed class DashboardViewModelTests
             Dashboard = new DashboardSummary(3, 500, 7, 12345, 12, [], [], [TestRows.Opportunity(1)]),
         };
 
-        DashboardViewModel viewModel = new(queries);
+        DashboardViewModel viewModel = new(queries, new RecordingUrlOpener());
         await viewModel.RefreshAsync(CancellationToken.None);
 
         viewModel.Summary.OpenOpportunities.Should().Be(7);
@@ -44,7 +44,7 @@ public sealed class DashboardViewModelTests
             },
         };
 
-        DashboardViewModel viewModel = new(queries);
+        DashboardViewModel viewModel = new(queries, new RecordingUrlOpener());
         await viewModel.RefreshAsync(CancellationToken.None);
 
         // Without this warning a blocked crawler looks exactly like an empty market.
@@ -63,7 +63,7 @@ public sealed class DashboardViewModelTests
             },
         };
 
-        DashboardViewModel viewModel = new(queries);
+        DashboardViewModel viewModel = new(queries, new RecordingUrlOpener());
         await viewModel.RefreshAsync(CancellationToken.None);
 
         viewModel.HealthWarning.Should().BeEmpty();
@@ -166,5 +166,47 @@ public sealed class OpportunitiesViewModelTests
     }
 
     private static OpportunitiesViewModel CreateViewModel(FakeQueries queries) =>
-        new(queries, null!, TimeProvider.System);
+        new(queries, null!, new RecordingUrlOpener(), TimeProvider.System);
+}
+
+public sealed class UrlOpeningTests
+{
+    [Theory]
+    [InlineData("https://www.kleinanzeigen.de/s-anzeige/x/123", true)]
+    [InlineData("http://www.hood.de/i/456.htm", true)]
+    [InlineData("javascript:alert(1)", false)]
+    [InlineData("file:///etc/passwd", false)]
+    [InlineData("/s-anzeige/relativ", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void Only_http_links_are_ever_handed_to_the_browser(string? url, bool expected) =>
+        // Every one of these URLs comes from a foreign page. Passing an unchecked string to the system's
+        // "open this" mechanism would let a listing decide what runs on the machine.
+        Marketwatch.App.Services.UrlOpener.TryParse(url, out _).Should().Be(expected);
+
+    [Fact]
+    public async Task Activating_an_opportunity_row_opens_its_listing()
+    {
+        FakeQueries queries = new();
+        queries.Tracked.Add(TestRows.Opportunity(1));
+
+        RecordingUrlOpener opener = new();
+        OpportunitiesViewModel viewModel = new(queries, null!, opener, TimeProvider.System);
+        await viewModel.RefreshAsync(CancellationToken.None);
+
+        await viewModel.OpenRowCommand.ExecuteAsync(viewModel.Tracked[0]);
+
+        opener.Opened.Should().ContainSingle().Which.Should().Be("https://example.invalid");
+    }
+
+    [Fact]
+    public async Task Activating_nothing_does_nothing()
+    {
+        RecordingUrlOpener opener = new();
+        DashboardViewModel viewModel = new(new FakeQueries(), opener);
+
+        await viewModel.OpenRowCommand.ExecuteAsync(null);
+
+        opener.Opened.Should().ContainSingle().Which.Should().BeNull();
+    }
 }

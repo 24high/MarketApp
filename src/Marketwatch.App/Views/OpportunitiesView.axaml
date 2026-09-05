@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Marketwatch.App.ViewModels"
              xmlns:conv="using:Marketwatch.App.Converters"
+             xmlns:behaviors="using:Marketwatch.App.Behaviors"
              x:Class="Marketwatch.App.Views.OpportunitiesView"
              x:DataType="vm:OpportunitiesViewModel">
 
@@ -42,7 +43,8 @@
       <!-- Getrackte Chancen -->
       <DockPanel Grid.Row="0">
         <TextBlock DockPanel.Dock="Top" Text="Aus den beobachteten Suchen" Classes="h2" />
-        <DataGrid ItemsSource="{Binding Tracked}" SelectedItem="{Binding SelectedTracked}" AutoGenerateColumns="False">
+        <DataGrid ItemsSource="{Binding Tracked}" SelectedItem="{Binding SelectedTracked}" AutoGenerateColumns="False"
+                  behaviors:RowActivation.Command="{Binding OpenRowCommand}">
           <DataGrid.Columns>
             <DataGridTextColumn Header="Score" Width="60" Binding="{Binding Score, StringFormat='{}{0:N0}'}" />
             <DataGridTextColumn Header="Gruppe" Binding="{Binding GroupLabel}" Width="200" />
@@ -73,7 +75,8 @@
           <TextBlock Classes="muted"
                      Text="Getrennt geführt: diese Treffer beruhen auf einem schwächeren Produktabgleich und tragen eine geringere Konfidenz." />
         </StackPanel>
-        <DataGrid ItemsSource="{Binding Discovery}" SelectedItem="{Binding SelectedDiscovery}" AutoGenerateColumns="False">
+        <DataGrid ItemsSource="{Binding Discovery}" SelectedItem="{Binding SelectedDiscovery}" AutoGenerateColumns="False"
+                  behaviors:RowActivation.Command="{Binding OpenRowCommand}">
           <DataGrid.Columns>
             <DataGridTextColumn Header="Score" Width="60" Binding="{Binding Score, StringFormat='{}{0:N0}'}" />
             <DataGridTextColumn Header="Angebot" Binding="{Binding Title}" Width="*" />
@@ -98,6 +101,8 @@
             <Button Content="Verwerfen" Command="{Binding DismissCommand}" />
             <Button Content="Als Watch übernehmen" Command="{Binding PromoteToWatchCommand}" />
             <Button Content="Produkt falsch gematcht" Command="{Binding RejectMatchCommand}" />
+            <TextBlock Classes="muted" VerticalAlignment="Center"
+                       Text="Doppelklick oder Enter öffnet das Angebot im Browser." />
             <TextBlock Text="{Binding StatusMessage}" Classes="muted" VerticalAlignment="Center" />
           </StackPanel>
           <ScrollViewer>

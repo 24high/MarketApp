@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Marketwatch.App.Services;
 using Marketwatch.Core.Domain;
 using Marketwatch.Core.Grouping;
 using Marketwatch.Data;
@@ -20,6 +21,7 @@ namespace Marketwatch.App.ViewModels;
 public sealed partial class OpportunitiesViewModel(
     IMarketwatchQueries queries,
     IDbContextFactory<MarketwatchDbContext> contextFactory,
+    IUrlOpener urlOpener,
     TimeProvider timeProvider) : ViewModelBase, IPageViewModel
 {
     [ObservableProperty]
@@ -63,6 +65,10 @@ public sealed partial class OpportunitiesViewModel(
 
     /// <summary>The unfolded calculation of the selected opportunity, line by line.</summary>
     public ObservableCollection<CalculationLine> Calculation { get; } = [];
+
+    /// <summary>Opens the offer behind an opportunity; bound to double click and Enter.</summary>
+    [RelayCommand]
+    public Task OpenRowAsync(IOpenableRow? row) => urlOpener.OpenAsync(row?.Url);
 
     [RelayCommand]
     public async Task RefreshAsync(CancellationToken cancellationToken)

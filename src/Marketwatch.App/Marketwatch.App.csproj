@@ -43,6 +43,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Die URL-Pruefung ist ein Implementierungsdetail, aber genau die Stelle, die getestet gehoert. -->
+    <InternalsVisibleTo Include="Marketwatch.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

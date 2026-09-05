@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Marketwatch.App.ViewModels"
              xmlns:conv="using:Marketwatch.App.Converters"
+             xmlns:behaviors="using:Marketwatch.App.Behaviors"
              xmlns:q="using:Marketwatch.Services.Queries"
              xmlns:core="using:Marketwatch.Core.Adapters"
              x:Class="Marketwatch.App.Views.DashboardView"
@@ -55,7 +56,8 @@
       </WrapPanel>
 
       <TextBlock Text="Beste offene Chancen" Classes="h2" />
-      <DataGrid ItemsSource="{Binding TopOpportunities}" Height="220" AutoGenerateColumns="False">
+      <DataGrid ItemsSource="{Binding TopOpportunities}" Height="220" AutoGenerateColumns="False"
+                behaviors:RowActivation.Command="{Binding OpenRowCommand}">
         <DataGrid.Columns>
           <DataGridTextColumn Header="Gruppe" Binding="{Binding GroupLabel}" Width="220" />
           <DataGridTextColumn Header="Angebot" Binding="{Binding Title}" Width="*" />

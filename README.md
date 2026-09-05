@@ -55,6 +55,11 @@ Kein Trimming, weil EF Core und `System.Text.Json` hier über Reflexion arbeiten
 `<AppData>` ist `%APPDATA%` unter Windows und `~/.config` unter Linux/macOS.
 Die Datenbank wird nie ins Repository eingecheckt.
 
+## Bedienung
+- **Doppelklick oder Enter** auf ein Angebot öffnet es im Browser — in den Chancen, in der Angebotsliste
+  einer Gruppe und in den Top-Chancen des Dashboards. Geöffnet werden ausschließlich `http`- und
+  `https`-Links; alles andere wird abgelehnt und protokolliert.
+
 ## Betrieb
 - Das Schließen des Fensters **beendet die Anwendung nicht**, sondern minimiert sie in den Infobereich;
   die Beobachtung läuft weiter. Beenden geht über das Tray-Menü.

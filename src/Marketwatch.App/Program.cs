@@ -123,6 +123,7 @@ internal static class Program
 
         builder.Services.AddSingleton<UiStateService>();
         builder.Services.AddSingleton<UserSettingsService>();
+        builder.Services.AddSingleton<IUrlOpener, UrlOpener>();
         builder.Services.AddSingleton<INotificationSink, DesktopNotificationSink>();
 
         RegisterViewModels(builder.Services);
