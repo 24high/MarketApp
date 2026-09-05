@@ -84,14 +84,15 @@
 
     <!-- Statusleiste -->
     <Border Grid.Row="1" Grid.ColumnSpan="2" Background="#22FFFFFF" Padding="12,6">
-      <Grid ColumnDefinitions="Auto,*,Auto">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
         <TextBlock Grid.Column="0" Text="{Binding StatusText}" FontSize="12" />
-        <TextBlock Grid.Column="1"
+        <TextBlock Grid.Column="1" Text="{Binding LastRefreshText}" Classes="muted" Margin="12,0,0,0" />
+        <TextBlock Grid.Column="2"
                    Text="{Binding HealthText}"
                    FontSize="12"
                    HorizontalAlignment="Center"
                    Foreground="{Binding HasHealthProblem, Converter={x:Static views:MainWindow.HealthBrush}}" />
-        <TextBlock Grid.Column="2" Text="{Binding DatabasePath}" Classes="muted" />
+        <TextBlock Grid.Column="3" Text="{Binding DatabasePath}" Classes="muted" />
       </Grid>
     </Border>
   </Grid>

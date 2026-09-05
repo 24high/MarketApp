@@ -26,6 +26,9 @@ public sealed record UiState
 
     public bool MinimizeToTray { get; set; } = true;
 
+    /// <summary>Reload the open page by itself when a crawl changed something.</summary>
+    public bool AutoRefresh { get; set; } = true;
+
     public bool StartMinimized { get; set; }
 }
 

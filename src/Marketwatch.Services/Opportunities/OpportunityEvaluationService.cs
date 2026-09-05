@@ -28,6 +28,7 @@ public sealed class OpportunityEvaluationService(
     IDbContextFactory<MarketwatchDbContext> contextFactory,
     FeeProfileProvider feeProfiles,
     NotificationDispatcher notifications,
+    IDataChangeNotifier changeNotifier,
     TimeProvider timeProvider,
     IOptions<MarketwatchOptions> options,
     ILogger<OpportunityEvaluationService> logger)
@@ -113,6 +114,11 @@ public sealed class OpportunityEvaluationService(
         foreach (Notification alert in alerts)
         {
             await notifications.DispatchAsync(alert, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (evaluated > 0)
+        {
+            changeNotifier.Notify(new DataChange(DataChangeKind.Opportunities, watchId));
         }
 
         logger.LogInformation(

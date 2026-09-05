@@ -129,7 +129,8 @@
                   <Button Content="▶" Command="{Binding NextPageCommand}" />
                 </StackPanel>
 
-                <DataGrid ItemsSource="{Binding Listings}" AutoGenerateColumns="False"
+                <DataGrid ItemsSource="{Binding Listings}" SelectedItem="{Binding SelectedListing}"
+                          AutoGenerateColumns="False"
                           behaviors:RowActivation.Command="{Binding OpenRowCommand}">
                   <DataGrid.Columns>
                     <DataGridTextColumn Header="Markt" Binding="{Binding Marketplace}" Width="110" />

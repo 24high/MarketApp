@@ -3,9 +3,11 @@ using System.Globalization;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Marketwatch.App.Services;
 using Marketwatch.Core.Adapters;
 using Marketwatch.Services.Crawling;
 using Marketwatch.Services.Infrastructure;
+using Marketwatch.Services.Notifications;
 
 namespace Marketwatch.App.ViewModels;
 
@@ -16,10 +18,23 @@ namespace Marketwatch.App.ViewModels;
 /// </summary>
 public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 {
+    /// <summary>
+    /// How long the application waits after the last change before reloading. Crawls finish in bursts —
+    /// listings, groups, statistics and opportunities all report within a second or two — and reloading
+    /// on each of them would make the table flicker four times for one crawl.
+    /// </summary>
+    private static readonly TimeSpan RefreshDebounce = TimeSpan.FromSeconds(2);
+
     private readonly IAdapterHealthMonitor _healthMonitor;
     private readonly ICrawlQueue _crawlQueue;
+    private readonly IDataChangeNotifier _changeNotifier;
+    private readonly IUiDispatcher _dispatcher;
     private readonly TimeProvider _timeProvider;
     private readonly CancellationTokenSource _statusLoop = new();
+    private readonly object _changeLock = new();
+
+    private bool _refreshPending;
+    private DateTimeOffset _lastChangeAt;
 
     [ObservableProperty]
     private IPageViewModel? _currentPage;
@@ -33,19 +48,34 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool _hasHealthProblem;
 
+    /// <summary>Reloads the open page by itself when the background workers change something.</summary>
+    [ObservableProperty]
+    private bool _autoRefreshEnabled = true;
+
+    [ObservableProperty]
+    private string _lastRefreshText = string.Empty;
+
     public MainWindowViewModel(
         IEnumerable<IPageViewModel> pages,
         IAdapterHealthMonitor healthMonitor,
         ICrawlQueue crawlQueue,
+        IDataChangeNotifier changeNotifier,
+        IUiDispatcher dispatcher,
         StartupSummary startupSummary,
         TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(pages);
         ArgumentNullException.ThrowIfNull(startupSummary);
+        ArgumentNullException.ThrowIfNull(changeNotifier);
 
         _healthMonitor = healthMonitor;
         _crawlQueue = crawlQueue;
+        _changeNotifier = changeNotifier;
+        _dispatcher = dispatcher;
         _timeProvider = timeProvider;
+
+        // The workers write while nobody is looking; this is how the open page learns about it.
+        _changeNotifier.Changed += OnDataChanged;
 
         foreach (IPageViewModel page in pages)
         {
@@ -107,8 +137,36 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     public void Dispose()
     {
+        _changeNotifier.Changed -= OnDataChanged;
         _statusLoop.Cancel();
         _statusLoop.Dispose();
+    }
+
+    /// <summary>
+    /// Raised from a crawl worker, i.e. from a background thread. Nothing is reloaded here — the change
+    /// is only marked, and the status loop reloads once the burst has settled.
+    /// </summary>
+    private void OnDataChanged(object? sender, DataChange change)
+    {
+        lock (_changeLock)
+        {
+            _refreshPending = true;
+            _lastChangeAt = _timeProvider.GetUtcNow();
+        }
+    }
+
+    private bool TryTakePendingRefresh()
+    {
+        lock (_changeLock)
+        {
+            if (!_refreshPending || _timeProvider.GetUtcNow() - _lastChangeAt < RefreshDebounce)
+            {
+                return false;
+            }
+
+            _refreshPending = false;
+            return true;
+        }
     }
 
     partial void OnCurrentPageChanged(IPageViewModel? value)
@@ -129,7 +187,46 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
             while (await timer.WaitForNextTickAsync(_statusLoop.Token).ConfigureAwait(true))
             {
                 UpdateStatus();
+
+                if (AutoRefreshEnabled && TryTakePendingRefresh())
+                {
+                    _dispatcher.Post(() => _ = RefreshCurrentPageAsync());
+                }
             }
+        }
+        catch (OperationCanceledException)
+        {
+            // The window is closing.
+        }
+    }
+
+    /// <summary>
+    /// Performs one tick of the pending-change check. The status loop calls this every two seconds; tests
+    /// call it directly so they do not have to wait for a timer.
+    /// </summary>
+    internal async Task PumpForTestsAsync()
+    {
+        if (AutoRefreshEnabled && TryTakePendingRefresh())
+        {
+            await RefreshCurrentPageAsync().ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>Reloads the open page after a data change; failures must not kill the status loop.</summary>
+    private async Task RefreshCurrentPageAsync()
+    {
+        if (CurrentPage is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await CurrentPage.RefreshAsync(_statusLoop.Token).ConfigureAwait(true);
+
+            LastRefreshText = string.Create(
+                CultureInfo.CurrentCulture,
+                $"aktualisiert {_timeProvider.GetUtcNow().ToLocalTime():HH:mm:ss}");
         }
         catch (OperationCanceledException)
         {
@@ -151,8 +248,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         HasHealthProblem = troubled.Count > 0;
 
+        // Only adapters that can actually crawl count as ready; the rest are registered placeholders
+        // that explain why a marketplace is unavailable. Calling all sixteen "active" would be a lie.
+        int ready = snapshots.Count(snapshot => snapshot.State is AdapterHealthState.Healthy);
+
         HealthText = troubled.Count == 0
-            ? string.Create(CultureInfo.CurrentCulture, $"{snapshots.Count} Adapter aktiv")
+            ? string.Create(CultureInfo.CurrentCulture, $"{ready} von {snapshots.Count} Adaptern einsatzbereit")
             : string.Join(
                 " · ",
                 troubled.Select(snapshot => $"{snapshot.Marketplace}: {snapshot.State}"));

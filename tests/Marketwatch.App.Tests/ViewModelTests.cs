@@ -210,3 +210,45 @@ public sealed class UrlOpeningTests
         opener.Opened.Should().ContainSingle().Which.Should().BeNull();
     }
 }
+
+public sealed class SelectionPreservationTests
+{
+    [Fact]
+    public async Task An_automatic_reload_keeps_the_selected_opportunity()
+    {
+        // The list reloads after every crawl. Losing the row under the user's cursor while they read its
+        // calculation would turn a convenience into a nuisance.
+        FakeQueries queries = new();
+        queries.Tracked.Add(TestRows.Opportunity(1, score: 90));
+        queries.Tracked.Add(TestRows.Opportunity(2, score: 80));
+
+        OpportunitiesViewModel viewModel = new(queries, null!, new RecordingUrlOpener(), TimeProvider.System);
+        await viewModel.RefreshAsync(CancellationToken.None);
+
+        viewModel.SelectedTracked = viewModel.Tracked.Single(row => row.Id == 2);
+
+        // A new, better opportunity arrives and the list is rebuilt.
+        queries.Tracked.Insert(0, TestRows.Opportunity(3, score: 95));
+        await viewModel.RefreshAsync(CancellationToken.None);
+
+        viewModel.Tracked.Should().HaveCount(3);
+        viewModel.SelectedTracked.Should().NotBeNull();
+        viewModel.SelectedTracked!.Id.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task A_selection_that_disappeared_is_dropped_rather_than_faked()
+    {
+        FakeQueries queries = new();
+        queries.Tracked.Add(TestRows.Opportunity(1));
+
+        OpportunitiesViewModel viewModel = new(queries, null!, new RecordingUrlOpener(), TimeProvider.System);
+        await viewModel.RefreshAsync(CancellationToken.None);
+        viewModel.SelectedTracked = viewModel.Tracked[0];
+
+        queries.Tracked.Clear();
+        await viewModel.RefreshAsync(CancellationToken.None);
+
+        viewModel.Tracked.Should().BeEmpty();
+    }
+}

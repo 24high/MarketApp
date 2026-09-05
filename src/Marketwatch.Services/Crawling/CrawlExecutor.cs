@@ -6,6 +6,7 @@ using Marketwatch.Data;
 using Marketwatch.Data.Entities;
 using Marketwatch.Data.Repositories;
 using Marketwatch.Services.Grouping;
+using Marketwatch.Services.Notifications;
 using Marketwatch.Services.Opportunities;
 using Marketwatch.Services.Statistics;
 using Microsoft.EntityFrameworkCore;
@@ -40,6 +41,7 @@ public sealed class CrawlExecutor(
     ListingGroupingService groupingService,
     PriceStatisticsService statisticsService,
     OpportunityEvaluationService opportunityService,
+    IDataChangeNotifier changeNotifier,
     TimeProvider timeProvider,
     IOptions<MarketwatchOptions> options,
     ILogger<CrawlExecutor> logger)
@@ -204,6 +206,10 @@ public sealed class CrawlExecutor(
                 .MarkCrawlCompletedAsync(watch.Id, timeProvider.GetUtcNow(), cancellationToken)
                 .ConfigureAwait(false);
         }
+
+        // The UI reloads on this instead of polling; a crawl that changed nothing still updates the
+        // crawl history, which is where the user looks when a marketplace goes quiet.
+        changeNotifier.Notify(new DataChange(DataChangeKind.CrawlCompleted, watch.Id));
 
         return new CrawlOutcome(runId, state, resultCount, created, updated, disappeared, error);
     }

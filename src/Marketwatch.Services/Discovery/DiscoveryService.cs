@@ -9,6 +9,7 @@ using Marketwatch.Core.Scoring;
 using Marketwatch.Data;
 using Marketwatch.Data.Entities;
 using Marketwatch.Data.Repositories;
+using Marketwatch.Services.Notifications;
 using Marketwatch.Services.Pricing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -32,6 +33,7 @@ public sealed class DiscoveryService(
     IEnumerable<IMarketplaceAdapter> adapters,
     IListingRepository listingRepository,
     FeeProfileProvider feeProfiles,
+    IDataChangeNotifier changeNotifier,
     TimeProvider timeProvider,
     IOptions<MarketwatchOptions> options,
     ILogger<DiscoveryService> logger)
@@ -50,6 +52,11 @@ public sealed class DiscoveryService(
 
         int fetched = await SweepAsync(discovery, cancellationToken).ConfigureAwait(false);
         (int candidates, int opportunities) = await EvaluateAsync(cancellationToken).ConfigureAwait(false);
+
+        if (opportunities > 0 || fetched > 0)
+        {
+            changeNotifier.Notify(new DataChange(DataChangeKind.Opportunities));
+        }
 
         logger.LogInformation(
             "Discovery: {Fetched} listings swept, {Candidates} candidates, {Opportunities} opportunities.",

@@ -43,6 +43,7 @@ internal sealed class TestHarness : IAsyncDisposable, IDbContextFactory<Marketwa
 
         Listings = new ListingRepository(this);
         Watches = new WatchRepository(this);
+        Changes = new DataChangeNotifier();
 
         Grouping = new ListingGroupingService(this, GroupingRules.Default, time, NullLogger<ListingGroupingService>.Instance);
         Statistics = new PriceStatisticsService(
@@ -50,7 +51,7 @@ internal sealed class TestHarness : IAsyncDisposable, IDbContextFactory<Marketwa
             time,
             Options.Create(new MarketwatchOptions()),
             NullLogger<PriceStatisticsService>.Instance);
-        GroupEditor = new WatchGroupEditor(this, time);
+        GroupEditor = new WatchGroupEditor(this, Changes, time);
 
         FeeProfiles = new FeeProfileProvider(this, time);
         Notifications = new RecordingNotificationSink();
@@ -58,6 +59,7 @@ internal sealed class TestHarness : IAsyncDisposable, IDbContextFactory<Marketwa
             this,
             FeeProfiles,
             new NotificationDispatcher([Notifications], NullLogger<NotificationDispatcher>.Instance),
+            Changes,
             time,
             Options.Create(new MarketwatchOptions()),
             NullLogger<OpportunityEvaluationService>.Instance);
@@ -74,6 +76,7 @@ internal sealed class TestHarness : IAsyncDisposable, IDbContextFactory<Marketwa
             Grouping,
             Statistics,
             Opportunities,
+            Changes,
             time,
             Options.Create(new MarketwatchOptions()),
             NullLogger<CrawlExecutor>.Instance);
@@ -100,6 +103,8 @@ internal sealed class TestHarness : IAsyncDisposable, IDbContextFactory<Marketwa
     public OpportunityEvaluationService Opportunities { get; }
 
     public RecordingNotificationSink Notifications { get; }
+
+    public DataChangeNotifier Changes { get; }
 
     public ProductMatchingService Matching { get; }
 

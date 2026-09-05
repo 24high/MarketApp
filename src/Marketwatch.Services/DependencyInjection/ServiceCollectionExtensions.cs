@@ -32,6 +32,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ProductMatchingService>();
         services.AddSingleton<DiscoveryService>();
 
+        services.AddSingleton<IDataChangeNotifier, DataChangeNotifier>();
         services.AddSingleton<NotificationDispatcher>();
         services.AddSingleton<INotificationSink, DiscordNotificationSink>();
         services.AddSingleton<INotificationSink, TelegramNotificationSink>();

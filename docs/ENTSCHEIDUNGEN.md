@@ -289,3 +289,28 @@ Doppelklick auf eine Zelle als behandelt — so startet es normalerweise den Bea
 ein einfaches `+= DoubleTapped` nie feuert. Registriert wird deshalb über `AddHandler` mit
 `handledEventsToo` auf Tunnel- und Bubble-Durchlauf; damit das Ereignis nicht zweimal zählt (Enter
 öffnete zunächst zwei Tabs), setzt der erste Durchlauf `Handled`.
+
+## Nachtrag: automatische Aktualisierung der Oberfläche
+
+**Ereignisgesteuert statt Polling.** Die Pipeline meldet über `IDataChangeNotifier`, *was* sich geändert
+hat; die offene Seite lädt daraufhin über ihre eigenen Abfragen nach. Gemeldet wird bewusst nur die Art
+der Änderung, keine Daten — so verlässt weiterhin keine Entität die Servicesschicht. Ein Timer, der alle
+zehn Sekunden die Datenbank abfragt, wäre einfacher gewesen und hätte bei 1900 Angeboten dauerhaft
+Arbeit verursacht, die in 99 % der Fälle nichts findet.
+
+**Zwei Sekunden Entprellung.** Ein Crawl meldet in kurzer Folge Angebote, Gruppen, Statistik und
+Chancen. Ohne Entprellung würde dieselbe Tabelle viermal für einen Crawl neu aufgebaut und flackern.
+Die Meldung wird deshalb nur vorgemerkt; die ohnehin laufende Statusschleife lädt nach, sobald zwei
+Sekunden Ruhe herrschen.
+
+**Die Auswahl überlebt das Nachladen.** Chancen- und Angebotslisten merken sich die gewählte Zeile über
+ihre Id und stellen sie wieder her. Eine Liste, die dem Nutzer die gerade gelesene Zeile unter dem Cursor
+wegzieht, macht aus der Hilfsbereitschaft eine Zumutung. Verschwundene Zeilen werden nicht ersetzt,
+sondern die Auswahl aufgehoben.
+
+**Abschaltbar.** In den Einstellungen; der Schalter wird mit dem Fensterlayout gespeichert. Die
+Statusleiste zeigt den Zeitpunkt der letzten Aktualisierung, damit sichtbar bleibt, wie alt die Zahlen
+sind — gerade wenn der Schalter aus ist.
+
+**Fehler eines Abonnenten kippen keinen Crawl.** Der Melder fängt Ausnahmen der Empfänger ab: die
+Benachrichtigung ist eine Gefälligkeit, kein Grund, einen laufenden Crawl scheitern zu lassen.

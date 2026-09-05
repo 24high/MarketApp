@@ -62,6 +62,8 @@ public sealed partial class App : Application
             {
                 desktop.MainWindow = _mainWindow;
                 _mainWindow.Show();
+
+                viewModel.AutoRefreshEnabled = _uiState.State.AutoRefresh;
                 _ = viewModel.InitializeAsync(_uiState.State.SelectedPage);
             }
             else

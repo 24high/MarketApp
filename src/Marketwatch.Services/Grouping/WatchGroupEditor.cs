@@ -2,6 +2,7 @@ using Marketwatch.Core.Domain;
 using Marketwatch.Core.Grouping;
 using Marketwatch.Data;
 using Marketwatch.Data.Entities;
+using Marketwatch.Services.Notifications;
 using Microsoft.EntityFrameworkCore;
 
 namespace Marketwatch.Services.Grouping;
@@ -14,6 +15,7 @@ namespace Marketwatch.Services.Grouping;
 /// </summary>
 public sealed class WatchGroupEditor(
     IDbContextFactory<MarketwatchDbContext> contextFactory,
+    IDataChangeNotifier changeNotifier,
     TimeProvider timeProvider)
 {
     public async Task RenameAsync(long groupId, string label, CancellationToken cancellationToken = default)
@@ -30,6 +32,7 @@ public sealed class WatchGroupEditor(
         group.UpdatedAt = timeProvider.GetUtcNow();
 
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        changeNotifier.Notify(new DataChange(DataChangeKind.Groups, group.WatchId));
     }
 
     /// <summary>Moves every listing of the source groups into the target and deletes the empty sources.</summary>
@@ -76,6 +79,7 @@ public sealed class WatchGroupEditor(
 
         context.WatchGroups.RemoveRange(sources);
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        changeNotifier.Notify(new DataChange(DataChangeKind.Groups, target.WatchId));
     }
 
     /// <summary>Moves the given listings into a new, user-owned group.</summary>
@@ -131,6 +135,8 @@ public sealed class WatchGroupEditor(
         source.UpdatedAt = now;
 
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        changeNotifier.Notify(new DataChange(DataChangeKind.Groups, source.WatchId));
+
         return created.Id;
     }
 
@@ -161,6 +167,7 @@ public sealed class WatchGroupEditor(
         target.UpdatedAt = timeProvider.GetUtcNow();
 
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        changeNotifier.Notify(new DataChange(DataChangeKind.Groups, target.WatchId));
     }
 
     public Task SetNoiseAsync(long groupId, bool isNoise, CancellationToken cancellationToken = default) =>
@@ -200,6 +207,7 @@ public sealed class WatchGroupEditor(
 
         context.Watches.Add(created);
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        changeNotifier.Notify(new DataChange(DataChangeKind.Watches, created.Id));
 
         return created.Id;
     }
@@ -216,6 +224,7 @@ public sealed class WatchGroupEditor(
         group.UpdatedAt = timeProvider.GetUtcNow();
 
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        changeNotifier.Notify(new DataChange(DataChangeKind.Groups, group.WatchId));
     }
 
     private static async Task<WatchGroup> LoadAsync(

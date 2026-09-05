@@ -42,6 +42,9 @@ public sealed partial class WatchDetailViewModel(
     private GroupChartData _charts = GroupChartData.Empty;
 
     [ObservableProperty]
+    private ListingRow? _selectedListing;
+
+    [ObservableProperty]
     private string _statusMessage = string.Empty;
 
     /// <summary>Groups with enough data to say anything about.</summary>
@@ -129,12 +132,19 @@ public sealed partial class WatchDetailViewModel(
             .GetListingsAsync(SelectedGroup.Id, ListingPage * PageSize, PageSize, cancellationToken)
             .ConfigureAwait(true);
 
+        // Keep the selection across the automatic reloads that follow every crawl.
+        long? selectedId = SelectedListing?.Id;
+
         Listings.Clear();
 
         foreach (ListingRow row in rows)
         {
             Listings.Add(row);
         }
+
+        SelectedListing = selectedId is null
+            ? null
+            : Listings.FirstOrDefault(row => row.Id == selectedId);
 
         Charts = await queries.GetGroupChartsAsync(SelectedGroup.Id, cancellationToken).ConfigureAwait(true);
         OnPropertyChanged(nameof(ListingPageText));

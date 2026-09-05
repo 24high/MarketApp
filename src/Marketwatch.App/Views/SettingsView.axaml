@@ -14,6 +14,8 @@
         <StackPanel>
           <TextBlock Text="Betrieb" FontWeight="SemiBold" />
           <CheckBox Content="Schließen minimiert in den Infobereich" IsChecked="{Binding MinimizeToTray}" />
+          <CheckBox Content="Offene Seite automatisch aktualisieren, wenn ein Crawl etwas geändert hat"
+                    IsChecked="{Binding AutoRefresh}" />
           <TextBlock Text="{Binding LegalModeDescription}" Classes="muted" TextWrapping="Wrap" />
           <TextBlock Text="{Binding DatabasePath, StringFormat='Datenbank: {0}'}" Classes="muted" />
           <TextBlock Text="{Binding LogDirectory, StringFormat='Logs: {0}'}" Classes="muted" />

@@ -60,6 +60,11 @@ Die Datenbank wird nie ins Repository eingecheckt.
   einer Gruppe und in den Top-Chancen des Dashboards. Geöffnet werden ausschließlich `http`- und
   `https`-Links; alles andere wird abgelehnt und protokolliert.
 
+## Automatische Aktualisierung
+Die offene Seite lädt sich selbst neu, sobald ein Crawl etwas geändert hat — Dashboard, Chancen,
+Gruppen und Angebotslisten. Die gewählte Zeile bleibt dabei erhalten, und die Statusleiste zeigt den
+Zeitpunkt der letzten Aktualisierung. Abschaltbar unter **Einstellungen → Betrieb**.
+
 ## Betrieb
 - Das Schließen des Fensters **beendet die Anwendung nicht**, sondern minimiert sie in den Infobereich;
   die Beobachtung läuft weiter. Beenden geht über das Tray-Menü.

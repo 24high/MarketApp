@@ -322,11 +322,33 @@ public sealed partial class OpportunitiesViewModel(
             ? filtered.OrderByDescending(row => row.ProfitPerCapitalPerDay ?? 0)
             : filtered.OrderByDescending(row => row.Score);
 
+        // The list reloads by itself whenever a crawl finishes. Losing the selected row underneath the
+        // user's cursor while they are reading its calculation would make that helpfulness a nuisance.
+        long? selectedId = ReferenceEquals(target, Tracked) ? SelectedTracked?.Id : SelectedDiscovery?.Id;
+
         target.Clear();
 
         foreach (OpportunityRow row in filtered)
         {
             target.Add(row);
+        }
+
+        OpportunityRow? restored = selectedId is null
+            ? null
+            : target.FirstOrDefault(row => row.Id == selectedId);
+
+        if (restored is null)
+        {
+            return;
+        }
+
+        if (ReferenceEquals(target, Tracked))
+        {
+            SelectedTracked = restored;
+        }
+        else
+        {
+            SelectedDiscovery = restored;
         }
     }
 

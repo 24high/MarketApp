@@ -44,6 +44,9 @@ public sealed partial class SettingsViewModel(
     private bool _minimizeToTray = true;
 
     [ObservableProperty]
+    private bool _autoRefresh = true;
+
+    [ObservableProperty]
     private string _ebayClientId = string.Empty;
 
     [ObservableProperty]
@@ -91,6 +94,7 @@ public sealed partial class SettingsViewModel(
         try
         {
             MinimizeToTray = uiState.State.MinimizeToTray;
+            AutoRefresh = uiState.State.AutoRefresh;
 
             EbayCredentials? credentials = await ebayCredentials.LoadAsync(cancellationToken).ConfigureAwait(true);
             EbayClientId = credentials?.ClientId ?? string.Empty;
@@ -253,6 +257,12 @@ public sealed partial class SettingsViewModel(
     partial void OnMinimizeToTrayChanged(bool value)
     {
         uiState.State.MinimizeToTray = value;
+        uiState.Save();
+    }
+
+    partial void OnAutoRefreshChanged(bool value)
+    {
+        uiState.State.AutoRefresh = value;
         uiState.Save();
     }
 }
