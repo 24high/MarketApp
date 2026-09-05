@@ -58,6 +58,11 @@ public sealed class OpportunityEvaluationService(
         List<Notification> alerts = [];
         int evaluated = 0;
 
+        // First close what is no longer buyable. The loop below only ever sees active listings, so an
+        // opportunity whose offer has sold would otherwise stay open forever - and an offer that is gone
+        // is not a chance, it is a memory.
+        int expired = await CloseStaleOpportunitiesAsync(context, now, cancellationToken).ConfigureAwait(false);
+
         foreach (WatchGroup group in groups)
         {
             List<Listing> listings = await context.Listings
@@ -122,12 +127,58 @@ public sealed class OpportunityEvaluationService(
         }
 
         logger.LogInformation(
-            "Watch {WatchId}: {Count} opportunities evaluated, {Alerts} alerts sent.",
+            "Watch {WatchId}: {Count} opportunities evaluated, {Expired} expired, {Alerts} alerts sent.",
             watchId,
             evaluated,
+            expired,
             alerts.Count);
 
         return evaluated;
+    }
+
+    /// <summary>
+    /// Marks every open opportunity whose offer is no longer active as expired.
+    /// <para>
+    /// Only untouched opportunities are closed. Once the user has put one on the watch list or actually
+    /// bought it, the offer disappearing is the expected outcome, not a reason to hide the row.
+    /// </para>
+    /// </summary>
+    public async Task<int> CloseStaleOpportunitiesAsync(CancellationToken cancellationToken)
+    {
+        await using MarketwatchDbContext context =
+            await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+
+        int closed = await CloseStaleOpportunitiesAsync(context, timeProvider.GetUtcNow(), cancellationToken)
+            .ConfigureAwait(false);
+
+        if (closed > 0)
+        {
+            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        return closed;
+    }
+
+    private static async Task<int> CloseStaleOpportunitiesAsync(
+        MarketwatchDbContext context,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        List<Opportunity> stale = await context.Opportunities
+            .Include(opportunity => opportunity.BuyListing)
+            .Where(opportunity => opportunity.Status == OpportunityStatus.Open
+                && opportunity.BuyListing != null
+                && opportunity.BuyListing.Outcome != Outcome.Active)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        foreach (Opportunity opportunity in stale)
+        {
+            opportunity.Status = OpportunityStatus.Expired;
+            opportunity.UpdatedAt = now;
+        }
+
+        return stale.Count;
     }
 
     /// <summary>
@@ -221,6 +272,12 @@ public sealed class OpportunityEvaluationService(
             ReferenceMarketplace = targetMarketplace,
             CreatedAt = now,
         };
+
+        // The listing is active again - a re-listed or briefly hidden offer is a chance once more.
+        if (opportunity.Status == OpportunityStatus.Expired)
+        {
+            opportunity.Status = OpportunityStatus.Open;
+        }
 
         opportunity.WatchGroupId = group.Id;
         opportunity.ReferenceMarketplace = targetMarketplace;

@@ -316,8 +316,11 @@ public sealed class MarketwatchQueries(
 
         return await context.Opportunities
             .AsNoTracking()
+            // Dismissed and expired rows stay in the database for the reality check, but they are not
+            // offers any more and have no place in a list of things one could buy right now.
             .Where(opportunity => opportunity.IsDiscovery == discovery
-                && opportunity.Status != OpportunityStatus.Dismissed)
+                && opportunity.Status != OpportunityStatus.Dismissed
+                && opportunity.Status != OpportunityStatus.Expired)
             .OrderByDescending(opportunity => opportunity.Score)
             .Take(take)
             .Select(opportunity => new OpportunityRow(

@@ -10,6 +10,7 @@ using Marketwatch.Data;
 using Marketwatch.Data.Entities;
 using Marketwatch.Data.Repositories;
 using Marketwatch.Services.Notifications;
+using Marketwatch.Services.Opportunities;
 using Marketwatch.Services.Pricing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -34,6 +35,7 @@ public sealed class DiscoveryService(
     IListingRepository listingRepository,
     FeeProfileProvider feeProfiles,
     IDataChangeNotifier changeNotifier,
+    OpportunityEvaluationService opportunityService,
     TimeProvider timeProvider,
     IOptions<MarketwatchOptions> options,
     ILogger<DiscoveryService> logger)
@@ -49,6 +51,10 @@ public sealed class DiscoveryService(
         {
             return new DiscoveryRunResult(0, 0, 0);
         }
+
+        // Discovery findings go stale the same way tracked ones do, and nothing else closes them when
+        // no watch is being evaluated.
+        await opportunityService.CloseStaleOpportunitiesAsync(cancellationToken).ConfigureAwait(false);
 
         int fetched = await SweepAsync(discovery, cancellationToken).ConfigureAwait(false);
         (int candidates, int opportunities) = await EvaluateAsync(cancellationToken).ConfigureAwait(false);

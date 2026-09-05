@@ -342,3 +342,24 @@ Sperre treiben — was mehr Daten kostet, als die etwas ältere Referenz an Gena
 **Discovery-Funde sind strikt getrennt** und tragen eine gedeckelte Konfidenz. Ihre Gruppenzuordnung ist
 eine Schlussfolgerung, keine beobachtete Tatsache. Das Feedback des Nutzers wirkt zurück: „Produkt falsch
 gematcht" löst die Zuordnung und schreibt das unterscheidende Wort als Ausschluss in die Gruppenregeln.
+
+## Lebensdauer einer Chance (Nachtrag)
+
+Eine Chance ist nur so lange eine, wie das Angebot dahinter kaufbar ist. Der Zustand einer Chance folgt
+deshalb dem Zustand ihres Angebots:
+
+| Angebot | Chance | Verhalten |
+|---|---|---|
+| aktiv, Marge positiv | offen | wird bei jedem Lauf neu berechnet |
+| aktiv, Marge nicht mehr positiv | entfällt | die Zeile wird entfernt |
+| verkauft, verschwunden oder unbekannt | **abgelaufen** | bleibt gespeichert, verschwindet aus der Liste |
+| Angebot taucht wieder auf | wieder offen | Wiedereinstellungen sind reale Gelegenheiten |
+| vom Nutzer gemerkt, gekauft oder verkauft | unverändert | das Verschwinden ist dann der erwartete Verlauf |
+
+**Warum das nötig war:** Die Auswertung ging ausschließlich über *aktive* Angebote. Ein Angebot, das
+verkauft wurde, kam nie wieder in die Schleife — seine Chance blieb damit für immer offen. Im Betrieb
+waren das **68 von 142** angezeigten Chancen: Angebote, die es längst nicht mehr gab, mit Gewinn, Marge
+und Score, als könnte man sie noch kaufen.
+
+Abgelaufene Chancen werden nicht gelöscht. Sie bleiben für den Realitätsabgleich erhalten — die Frage,
+wie oft eine prognostizierte Marge tatsächlich zu holen gewesen wäre, lässt sich sonst nie beantworten.

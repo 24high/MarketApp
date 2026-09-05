@@ -48,6 +48,13 @@ Diese vier hat erst das Starten der Anwendung gezeigt — jeder hat jetzt einen 
 5. **Gleichnamige Gruppen** („Nintendo Switch" für Spiele und für Konsolen) waren nicht unterscheidbar;
    kollidierende Labels tragen jetzt ihr Preisniveau.
 
+## Im Betrieb gemeldet und behoben
+
+**Verkaufte Angebote blieben als offene Chancen stehen** — 68 von 142. Die Auswertung sah nur aktive
+Angebote, ein verkauftes kam nie wieder in die Schleife. Chancen folgen jetzt dem Zustand ihres
+Angebots: verkauft heißt abgelaufen, wieder eingestellt heißt wieder offen, gekauft bleibt gekauft.
+Drei Regressionstests halten das fest.
+
 ## Bekannte Schwächen
 
 - **Ohne Sold-Daten keine Chancen.** Kleinanzeigen, Vinted und willhaben melden keine Verkäufe; ein

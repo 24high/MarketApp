@@ -195,3 +195,176 @@ public sealed class OpportunityEvaluationTests
         Outcome = outcome,
     };
 }
+
+public sealed class StaleOpportunityTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 9, 5, 12, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public async Task An_offer_that_sold_stops_being_an_open_chance()
+    {
+        // Reported from the running application: 68 of 142 open chances pointed at offers that were long
+        // gone. The evaluation only ever looked at active listings, so a sold one was never revisited.
+        await using TestHarness harness = await CreateAsync();
+        long watchId = await FirstWatchIdAsync(harness);
+
+        await using (MarketwatchDbContext context = harness.CreateDbContext())
+        {
+            (await context.Opportunities.CountAsync(row => row.Status == OpportunityStatus.Open))
+                .Should().Be(1);
+
+            // The offer disappears from the marketplace and is judged sold.
+            Listing listing = await context.Listings.FirstAsync(candidate => candidate.Outcome == Outcome.Active);
+            listing.Outcome = Outcome.Sold;
+            listing.DisappearedAt = Now;
+            await context.SaveChangesAsync();
+        }
+
+        await harness.Opportunities.EvaluateWatchAsync(watchId, CancellationToken.None);
+
+        await using (MarketwatchDbContext context = harness.CreateDbContext())
+        {
+            Opportunity opportunity = await context.Opportunities.SingleAsync();
+            opportunity.Status.Should().Be(OpportunityStatus.Expired);
+        }
+
+        // And it is gone from the list the user works with.
+        IReadOnlyList<Queries.OpportunityRow> rows = await harness.Queries
+            .GetOpportunitiesAsync(false, 100, CancellationToken.None);
+
+        rows.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task A_chance_the_user_bought_is_not_closed_behind_their_back()
+    {
+        await using TestHarness harness = await CreateAsync();
+        long watchId = await FirstWatchIdAsync(harness);
+
+        await using (MarketwatchDbContext context = harness.CreateDbContext())
+        {
+            Opportunity opportunity = await context.Opportunities.SingleAsync();
+            opportunity.Status = OpportunityStatus.Purchased;
+
+            Listing listing = await context.Listings.FirstAsync(candidate => candidate.Outcome == Outcome.Active);
+            listing.Outcome = Outcome.Sold;
+            listing.DisappearedAt = Now;
+
+            await context.SaveChangesAsync();
+        }
+
+        await harness.Opportunities.EvaluateWatchAsync(watchId, CancellationToken.None);
+
+        await using (MarketwatchDbContext context = harness.CreateDbContext())
+        {
+            // The offer vanishing is exactly what happens after one buys it.
+            (await context.Opportunities.SingleAsync()).Status.Should().Be(OpportunityStatus.Purchased);
+        }
+    }
+
+    [Fact]
+    public async Task A_re_listed_offer_becomes_a_chance_again()
+    {
+        await using TestHarness harness = await CreateAsync();
+        long watchId = await FirstWatchIdAsync(harness);
+
+        await using (MarketwatchDbContext context = harness.CreateDbContext())
+        {
+            Listing listing = await context.Listings.FirstAsync(candidate => candidate.Outcome == Outcome.Active);
+            listing.Outcome = Outcome.Sold;
+            listing.DisappearedAt = Now;
+            await context.SaveChangesAsync();
+        }
+
+        await harness.Opportunities.EvaluateWatchAsync(watchId, CancellationToken.None);
+
+        await using (MarketwatchDbContext context = harness.CreateDbContext())
+        {
+            // The seller put it back up; the crawl marks it active again. Pick the candidate by its id,
+            // not the first sold listing - the reference sample is sold by definition.
+            Listing listing = await context.Listings.FirstAsync(candidate => candidate.ExternalId == "500");
+            listing.Outcome = Outcome.Active;
+            listing.DisappearedAt = null;
+            await context.SaveChangesAsync();
+        }
+
+        await harness.Opportunities.EvaluateWatchAsync(watchId, CancellationToken.None);
+
+        await using (MarketwatchDbContext context = harness.CreateDbContext())
+        {
+            (await context.Opportunities.SingleAsync()).Status.Should().Be(OpportunityStatus.Open);
+        }
+    }
+
+    private static async Task<TestHarness> CreateAsync()
+    {
+        TestHarness harness = await TestHarness.CreateAsync(Now);
+
+        await new Data.Seeding.DatabaseInitializer(
+                harness,
+                harness.Time,
+                Microsoft.Extensions.Logging.Abstractions.NullLogger<Data.Seeding.DatabaseInitializer>.Instance)
+            .InitializeAsync();
+
+        long watchId = await harness.AddWatchAsync();
+
+        await using (MarketwatchDbContext context = harness.CreateDbContext())
+        {
+            WatchGroup group = new()
+            {
+                WatchId = watchId,
+                Label = "Zelda Ocarina Of Time (N64)",
+                Slug = "zelda-ocarina",
+                CreatedAt = Now,
+                UpdatedAt = Now,
+            };
+
+            context.WatchGroups.Add(group);
+            await context.SaveChangesAsync();
+
+            long[] soldPrices = [9000, 9500, 10000, 10500, 11000, 9800, 10200];
+
+            for (int index = 0; index < soldPrices.Length; index++)
+            {
+                Listing sold = NewListing(watchId, group.Id, index, soldPrices[index], Outcome.Sold);
+                sold.FirstSeenAt = Now.AddDays(-20 - index);
+                sold.DisappearedAt = Now.AddDays(-20 - index).AddDays(3 + index);
+                context.Listings.Add(sold);
+            }
+
+            Listing candidate = NewListing(watchId, group.Id, 500, 3000, Outcome.Active);
+            candidate.FirstSeenAt = Now.AddHours(-2);
+            context.Listings.Add(candidate);
+
+            await context.SaveChangesAsync();
+        }
+
+        await harness.Statistics.RecomputeWatchAsync(watchId, CancellationToken.None);
+        await harness.Opportunities.EvaluateWatchAsync(watchId, CancellationToken.None);
+
+        return harness;
+    }
+
+    private static async Task<long> FirstWatchIdAsync(TestHarness harness)
+    {
+        await using MarketwatchDbContext context = harness.CreateDbContext();
+        return (await context.Watches.FirstAsync()).Id;
+    }
+
+    private static Listing NewListing(long watchId, long groupId, int index, long priceCents, Outcome outcome) => new()
+    {
+        Marketplace = Marketplaces.Ebay,
+        ExternalId = index.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        WatchId = watchId,
+        WatchGroupId = groupId,
+        GroupConfidence = 0.9,
+        Title = $"Zelda Ocarina of Time N64 #{index}",
+        Url = $"https://www.ebay.de/itm/{index}",
+        PriceCents = priceCents,
+        Condition = Condition.Used,
+        ListingType = ListingType.Auction,
+        FirstSeenAt = Now.AddDays(-7),
+        LastSeenAt = Now,
+        Outcome = outcome,
+    };
+}

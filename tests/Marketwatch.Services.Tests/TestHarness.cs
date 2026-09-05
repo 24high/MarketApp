@@ -12,6 +12,7 @@ using Marketwatch.Services.Matching;
 using Marketwatch.Services.Notifications;
 using Marketwatch.Services.Opportunities;
 using Marketwatch.Services.Pricing;
+using Marketwatch.Services.Queries;
 using Marketwatch.Services.Statistics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -65,6 +66,7 @@ internal sealed class TestHarness : IAsyncDisposable, IDbContextFactory<Marketwa
             NullLogger<OpportunityEvaluationService>.Instance);
 
         Matching = new ProductMatchingService(this, time, NullLogger<ProductMatchingService>.Instance);
+        Queries = new MarketwatchQueries(this, health, [adapter], time);
         Arbitrage = new ArbitrageService(this, FeeProfiles, Matching);
 
         Executor = new CrawlExecutor(
@@ -109,6 +111,8 @@ internal sealed class TestHarness : IAsyncDisposable, IDbContextFactory<Marketwa
     public ProductMatchingService Matching { get; }
 
     public ArbitrageService Arbitrage { get; }
+
+    public IMarketwatchQueries Queries { get; }
 
     public WatchGroupEditor GroupEditor { get; }
 
